@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b13">
+<title>ELI AI MAX</title>
+<style>
+:root {
+  --bg:#080b13;
+  --panel:rgba(20,25,39,.72);
+  --line:rgba(255,255,255,.09);
+  --text:#f4f6ff;
+  --muted:#929bb1;
+  --blue:#6c8cff;
+  --red:#ff526b;
+  --green:#51d6a0;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:
+  radial-gradient(ellipse at 15% 0%,rgba(66,99,220,.19),transparent 40%),
+  radial-gradient(ellipse at 100% 80%,rgba(255,65,100,.10),transparent 35%),
+  var(--bg);
+  color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;
+  min-height:100vh;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{max-width:1100px;margin:auto;padding:20px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:43px;height:43px;border-radius:15px;
+  background:linear-gradient(135deg,#668cff,#a15dff 55%,#ff526b);
+  display:grid;place-items:center;font-weight:900;font-size:19px;
+  box-shadow:0 5px 30px #657fff44;
+}
+.brand h1{font-size:19px;margin:0;letter-spacing:.5px}
+.brand small{color:var(--muted);font-size:11px}
+.status{font-size:11px;color:var(--green);display:flex;align-items:center;gap:7px}
+.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green)}
+.layout{display:grid;grid-template-columns:235px 1fr;gap:17px;flex:1;min-height:0}
+.sidebar,.chat{
+  background:var(--panel);border:1px solid var(--line);
+  backdrop-filter:blur(25px);-webkit-backdrop-filter:blur(25px);
+  border-radius:23px;box-shadow:0 20px 70px #0003;
+}
+.sidebar{padding:17px;display:flex;flex-direction:column;gap:17px}
+.section-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:9px}
+.mode-list{display:grid;gap:7px}
+.mode{
+  border:1px solid transparent;background:rgba(255,255,255,.035);
+  color:var(--muted);padding:11px;border-radius:12px;text-align:left;
+  transition:.2s;
+}
+.mode.active{color:white;border-color:#7893ff66;background:#718dff20}
+.mode:hover,.quick:hover{background:#ffffff12;color:white}
+.side-button{
+  border:1px solid var(--line);background:#ffffff08;color:var(--text);
+  padding:10px;border-radius:11px;width:100%;text-align:left;
+}
+.side-button:hover{background:#ffffff14}
+.sidebar-bottom{margin-top:auto;display:grid;gap:8px}
+.note{font-size:11px;color:var(--muted);line-height:1.5}
+.chat{display:flex;flex-direction:column;overflow:hidden;min-height:650px}
+.chat-top{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.chat-top strong{font-size:14px}
+.chat-top span{font-size:11px;color:var(--muted)}
+.messages{padding:22px;display:flex;flex-direction:column;gap:15px;overflow-y:auto;flex:1;min-height:350px;max-height:calc(100vh - 260px)}
+.message{display:flex;gap:10px;max-width:88%;animation:appear .2s ease}
+@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.message.user{align-self:flex-end;flex-direction:row-reverse}
+.avatar{width:30px;height:30px;flex:0 0 30px;border-radius:11px;display:grid;place-items:center;font-size:11px;font-weight:800;background:#718dff25;color:#a8baff}
+.user .avatar{background:#ff526b22;color:#ff9baa}
+.bubble{padding:12px 15px;border:1px solid var(--line);background:#ffffff08;border-radius:5px 16px 16px 16px;line-height:1.55;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.user .bubble{background:#667fff20;border-color:#718dff35;border-radius:16px 5px 16px 16px}
+.message-actions{display:flex;gap:6px;margin-top:7px}
+.mini{font-size:10px;color:var(--muted);border:0;background:transparent;padding:3px}
+.mini:hover{color:white}
+.welcome{margin:auto;text-align:center;max-width:430px;padding:30px 15px}
+.welcome-icon{font-size:38px;margin-bottom:12px}
+.welcome h2{font-size:25px;margin:0 0 8px}
+.welcome p{font-size:13px;color:var(--muted);line-height:1.6}
+.quick-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+.quick{border:1px solid var(--line);background:#ffffff08;color:#cbd2e5;padding:9px 12px;border-radius:12px;font-size:11px}
+.composer{padding:14px 17px 17px;border-top:1px solid var(--line)}
+.input-wrap{display:flex;gap:9px;background:#070a12aa;border:1px solid #ffffff18;padding:7px;border-radius:16px;align-items:center}
+#prompt{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:10px;font-size:13px}
+#prompt::placeholder{color:#69738a}
+.send{
+  width:40px;height:40px;border:0;border-radius:12px;
+  color:white;background:linear-gradient(135deg,#668cff,#8b67f4);
+  font-size:17px;box-shadow:0 5px 20px #657fff44;
+}
+.send:hover{filter:brightness(1.15)}
+.send:disabled{opacity:.5;cursor:default}
+.composer-foot{display:flex;justify-content:space-between;gap:8px;margin-top:9px;color:var(--muted);font-size:10px}
+.typing{color:var(--muted);font-size:11px;padding-left:40px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#20283a;border:1px solid var(--line);padding:10px 15px;border-radius:12px;font-size:12px;opacity:0;pointer-events:none;transition:.2s}
+.toast.show{opacity:1}
+@media(max-width:720px){
+ .app{padding:10px}.layout{grid-template-columns:1fr}
+ .sidebar{order:2;padding:12px;gap:10px}
+ .sidebar .section-label{margin-bottom:5px}
+ .mode-list{grid-template-columns:repeat(3,1fr)}
+ .mode{text-align:center;padding:9px 4px;font-size:11px}
+ .sidebar-bottom{grid-template-columns:1fr 1fr}
+ .note{display:none}.chat{min-height:65vh}
+ .messages{max-height:55vh;padding:15px}
+ .message{max-width:96%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">
+    <div class="logo">E</div>
+    <div><h1>ELI AI <span style="color:#8199ff">MAX</span></h1><small>Local intelligence engine</small></div>
+  </div>
+  <div class="status"><span class="dot"></span> ONLINE</div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+  <div>
+    <div class="section-label">Persönlichkeit</div>
+    <div class="mode-list">
+      <button class="mode active" data-mode="normal" onclick="setMode('normal')">✨ Normal</button>
+      <button class="mode" data-mode="rage" onclick="setMode('rage')">🔥 Rage</button>
+      <button class="mode" data-mode="fun" onclick="setMode('fun')">😂 Lustig</button>
+      <button class="mode" id="promaxBtn" data-mode="promax" onclick="openProMax()" style="background:linear-gradient(135deg,#FFD70033,#FF00FF33);border:1px solid #FFD70088;color:#FFD700;font-weight:800">🔒 PRO MAX</button>
+    </div>
+  </div>
+  <div>
+    <div class="section-label">Werkzeuge</div>
+    <button class="side-button" onclick="showKnowledge()">🧠 Mein Wissen</button>
+    <button class="side-button" onclick="showMemory()">💭 Gesprächsgedächtnis</button>
+    <button class="side-button" onclick="exportChat()">📋 Chat kopieren</button>
+    <button class="side-button" onclick="shareChat()">↗ Chat teilen</button>
+  </div>
+  <div class="sidebar-bottom">
+    <button class="side-button" onclick="clearChat()">🗑 Chat löschen</button>
+    <button class="side-button" onclick="resetMemory()">↺ Gedächtnis löschen</button>
+  </div>
+  <div class="note">ELI AI MAX läuft lokal in deinem Browser. Deine gespeicherten Lerninhalte bleiben auf diesem Gerät.</div>
+</aside>
+
+<main class="chat">
+  <div class="chat-top">
+    <div><strong>Dein Chat</strong><br><span id="modeLabel">Normaler Modus</span></div>
+    <span id="turnCount">0 Nachrichten</span>
+  </div>
+  <div class="messages" id="messages">
+    <div class="welcome" id="welcome">
+      <div class="welcome-icon">✦</div>
+      <h2>Was geht?</h2>
+      <p>Ich bin ELI AI MAX. Ich kann mir den Gesprächskontext merken, Wissen speichern und mit dir über verschiedene Themen reden.</p>
+      <div class="quick-list">
+        <button class="quick" onclick="quick('Erklär mir Roblox')">🎮 Roblox</button>
+        <button class="quick" onclick="quick('Was ist HTML?')">💻 Programmieren</button>
+        <button class="quick" onclick="quick('Hilf mir beim Lernen')">📚 Lernen</button>
+        <button class="quick" onclick="quick('Erzähl einen Witz')">😂 Witz</button>
+      </div>
+    </div>
+  </div>
+  <div class="composer">
+    <div class="input-wrap">
+      <input id="prompt" placeholder="Schreib ELI etwas..." autocomplete="off">
+      <button class="send" id="send" onclick="sendMessage()">➤</button>
+    </div>
+    <div class="composer-foot"><span>Enter zum Senden · Shift + Enter für neue Zeile</span><span id="memoryStatus">Memory aktiv</span></div>
+  </div>
+</main>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- PRO MAX CODE FENSTER -->
+<div id="promaxModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;place-items:center">
+  <div style="background:#141927;border:1px solid #FFD70088;padding:25px;border-radius:20px;text-align:center;max-width:320px;width:90%">
+    <h2 style="margin:0">🔒 PRO MAX</h2>
+    <p style="color:#929bb1;font-size:13px">Gib den 4-stelligen Code ein!</p>
+    <input id="promaxCode" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="font-size:32px;width:150px;text-align:center;padding:12px;border-radius:14px;border:2px solid #FFD700;background:#080b13;color:white;letter-spacing:12px">
+    <br><br>
+    <button onclick="checkProMax()" style="width:100%;padding:13px;background:linear-gradient(135deg,#FFD700,#FF00FF);border:0;border-radius:13px;color:white;font-weight:800;font-size:16px">🚀 FREISCHALTEN</button>
+    <br><br>
+    <button onclick="closeProMax()" style="background:transparent;border:0;color:#929bb1">Abbrechen</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const STORAGE = {
+  chat:"eli_max_chat_v1",
+  memory:"eli_max_memory_v1",
+  learned:"eli_max_learned_v1",
+  aliases:"eli_max_aliases_v1"
+};
+const $ = id => document.getElementById(id);
+const clean = s => String(s || "").toLowerCase()
+  .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/[^\p{L}\p{N}\s|:.-]/gu," ")
+  .replace(/\s+/g," ").trim();
+let mode = "normal";
+let chat = [];
+let learned = {};
+let aliases = {};
+let memory = {
+  topic:null, subject:null, category:null, lastIntent:null,
+  lastQuestion:null, lastUserMessage:null, lastBotReply:null,
+  name:null, facts:[], preferences:[], turns:0
+};
+
+// --- PRO MAX MODUS ---
+let proMaxUnlocked = localStorage.getItem("eli_promax") === "yes";
+let PROMAX_CODE = "1337";
+function openProMax(){
+  if(proMaxUnlocked){ setMode('promax'); return; }
+  document.getElementById('promaxModal').style.display='grid';
+  document.getElementById('promaxCode').value='';
+  setTimeout(()=>document.getElementById('promaxCode').focus(),100);
+}
+function closeProMax(){ document.getElementById('promaxModal').style.display='none'; }
+function checkProMax(){
+  let eingabe = document.getElementById('promaxCode').value;
+  if(eingabe === PROMAX_CODE){
+    proMaxUnlocked = true;
+    localStorage.setItem("eli_promax","yes");
+    closeProMax();
+    setMode('promax');
+    toast("🎉 PRO MAX FREIGESCHALTET! Schlauer als MAX!");
+    addMessage("assistant","🧠 **PRO MAX MODUS AKTIVIERT!**\n\nIch bin jetzt schlauer als der Max Modus!\n• Ich gebe dir direkt komplette Lösungen\n• Ich merke mir alles und kombiniere es\n• Ich erkläre mit Beispielen\n• Ich bin Normal + Rage + Lustig in einem\n\nFrag mich was!");
+  } else {
+    toast("❌ Falscher Code!");
+    document.getElementById('promaxCode').value='';
+  }
+}
+
+const knowledge = {
+  "roblox":{
+    category:"gaming",
+    terms:["roblox","roblox studio","luau","lua","obby"],
+    description:"Roblox ist eine Plattform, auf der Menschen eigene Spiele erstellen und spielen können. Mit Roblox Studio und Luau kannst du eigene Spielmechaniken programmieren.",
+    facts:["Roblox Studio ist die Entwicklungsumgebung.","Luau ist die Programmiersprache von Roblox.","Spiele können eigene Skripte, Karten und Systeme enthalten."]
+  },
+  "blox fruits":{
+    category:"gaming",terms:["blox fruits","fruits","teufelsfruchte"],
+    description:"Blox Fruits ist ein Roblox-Spiel, in dem du Inseln erkundest, kämpfst und Fähigkeiten durch Früchte erhältst.",
+    facts:["Es gibt verschiedene Fruchtarten.","Kämpfen und Leveln sind zentrale Spielmechaniken."]
+  },
+  "minecraft":{
+    category:"gaming",terms:["minecraft","redstone","crafting","survival"],
+    description:"Minecraft ist ein Sandbox-Spiel mit einer Welt aus Blöcken. Du kannst bauen, craften, erkunden und überleben.",
+    facts:["Redstone ermöglicht technische Schaltungen.","Es gibt Survival und Kreativmodus."]
+  },
+  "pokemon purpur":{
+    category:"gaming",terms:["pokemon purpur","purpur","pokemon","karmesin"],
+    description:"Pokémon Purpur ist ein Pokémon-Spiel für Nintendo Switch mit einer offenen Paldea-Region.",
+    facts:["Die Region heißt Paldea.","Es gibt drei große Abenteuerwege.","Pokémon können trainiert und entwickelt werden."]
+  },
+  "fortnite":{
+    category:"gaming",terms:["fortnite","battle royale","v bucks"],
+    description:"Fortnite ist ein Online-Spiel mit verschiedenen Spielmodi. Besonders bekannt ist der Battle-Royale-Modus.",
+    facts:["Es gibt kreative Spielmodi.","Der Battle-Royale-Modus kombiniert Erkunden und Kämpfen."]
+  },
+  "html":{
+    category:"programming",terms:["html","website","webseite","web page"],
+    description:"HTML ist die Auszeichnungssprache, mit der die Struktur einer Webseite aufgebaut wird. Überschriften, Texte, Bilder und Buttons werden damit beschrieben.",
+    facts:["HTML steht für HyperText Markup Language.","CSS gestaltet das Aussehen.","JavaScript fügt Interaktionen hinzu."]
+  },
+  "css":{
+    category:"programming",terms:["css","design","styling","farben","layout"],
+    description:"CSS gestaltet Webseiten. Damit legst du Farben, Abstände, Schriftarten, Animationen und Layouts fest.",
+    facts:["CSS steht für Cascading Style Sheets.","Flexbox und Grid helfen beim Layout."]
+  },
+  "javascript":{
+    category:"programming",terms:["javascript","js","script","programmieren","code"],
+    description:"JavaScript ist eine Programmiersprache, die Webseiten interaktiv macht. Du kannst damit auf Klicks reagieren, Daten verarbeiten und Spiele bauen.",
+    facts:["JavaScript läuft im Browser.","Variablen können mit let und const angelegt werden."]
+  },
+  "netlify":{
+    category:"technology",terms:["netlify","deploy","hosting","website veroeffentlichen"],
+    description:"Netlify ist ein Hosting-Dienst, mit dem du Webseiten veröffentlichen kannst. Eine HTML-Seite kann dort als statische Website online gehen.",
+    facts:["Ein Deploy veröffentlicht eine neue Version.","Statische HTML-, CSS- und JS-Dateien können gehostet werden."]
+  },
+  "hyperos":{
+    category:"technology",terms:["hyperos","xiaomi","redmi","miui"],
+    description:"HyperOS ist Xiaomis Betriebssystem-Plattform für Smartphones und weitere Geräte. Die verfügbaren Funktionen hängen vom Gerät und der Version ab.",
+    facts:["Updates können je nach Modell und Region unterschiedlich erscheinen."]
+  },
+  "ipad":{
+    category:"technology",terms:["ipad","ipad air","apple tablet","tablet"],
+    description:"Das iPad ist Apples Tablet. Du kannst damit schreiben, zeichnen, lernen, programmieren und Apps verwenden.",
+    facts:["Safari kann viele Web-Entwicklungswerkzeuge öffnen."]
+  },
+  "python":{
+    category:"programming",terms:["python","py"],
+    description:"Python ist eine Programmiersprache mit gut lesbarer Syntax. Sie wird unter anderem für Automatisierung, Datenanalyse und KI-Projekte verwendet.",
+    facts:["print() gibt Text aus.","Einrückungen sind in Python wichtig."]
+  },
+  "schule":{
+    category:"school",terms:["schule","lernen","hausaufgaben","test","prüfung","klassenarbeit"],
+    description:"Beim Lernen hilft es, ein Thema in kleine Abschnitte aufzuteilen, Beispiele zu lösen und anschließend ohne Hilfe zu wiederholen.",
+    facts:["Aktives Abrufen hilft beim Behalten.","Kurze Lernpausen können sinnvoll sein."]
+  },
+  "fischen":{
+    category:"hobby",terms:["angeln","fischen","angel","angelrute","köder"],
+    description:"Beim Angeln kommt es unter anderem auf Gewässer, Zielfisch, Köder und passende Ausrüstung an.",
+    facts:["Die passende Montage hängt vom Zielfisch ab.","Örtliche Regeln und Schonzeiten beachten."]
+  }
+};
+const synonyms = {
+  gaming:["game","spiel","zocken","gaming","videospiel","gamer"],
+  programming:["programmieren","code","coding","skript","script","website","webseite"],
+  technology:["technik","handy","smartphone","tablet","computer","pc","gerät"],
+  school:["schule","lernen","test","hausaufgabe","aufgabe","unterricht"],
+  hobby:["hobby","angeln","fischen","freizeit"]
+};
+const answers = {
+  normal:[
+    "Okay, lass uns das genauer anschauen.",
+    "Verstanden. Ich gehe das Schritt für Schritt mit dir durch.",
+    "Interessant. Dazu kann ich dir etwas erklären.",
+    "Alles klar. Was dabei wichtig ist: Wir schauen uns die Sache genau an."
+  ],
+  rage:[
+    "BRO, diese Aussage braucht erstmal ein Software-Update. 😂",
+    "Das war gerade ein kompletter Plot-Twist.",
+    "ELI hat kurz einen Systemcheck gemacht. Weiter geht's.",
+    "Die Diskussion ist gerade auf Schwierigkeitsgrad Endboss."
+  ],
+  fun:[
+    "Mein imaginärer Prozessor verarbeitet das gerade. 😂",
+    "Das hatte ich nicht auf meiner Bingo-Karte.",
+    "Okay, das ist offiziell eine interessante Wendung.",
+    "Mein innerer Taschenrechner braucht kurz eine Pause."
+  ]
+};
+const jokes = [
+  "Warum können Geister so schlecht lügen? Weil man durch sie hindurchsieht. 👻",
+  "Was macht ein Keks unter einem Baum? Krümel. 🍪",
+  "Warum nehmen Computer nie ein Bad? Sie haben Angst vor einem Virus. 💻",
+  "Was ist orange und wandert durch die Berge? Eine Wanderine. 🍊"
+];
+function save(key,value){
+  try{localStorage.setItem(key,JSON.stringify(value));}catch(e){}
+}
+function load(key,fallback){
+  try{const x=localStorage.getItem(key);return x?JSON.parse(x):fallback;}catch(e){return fallback;}
+}
+function persist(){
+  save(STORAGE.chat,chat);
+  save(STORAGE.memory,memory);
+  save(STORAGE.learned,learned);
+  save(STORAGE.aliases,aliases);
+}
+function toast(message){
+  $("toast").textContent=message;
+  $("toast").classList.add("show");
+  setTimeout(()=>$("toast").classList.remove("show"),1900);
+}
+function random(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function includesAny(text,words){return words.some(w=>text.includes(clean(w)));}
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function detectCategory(text){
+  for(const [category,words] of Object.entries(synonyms)){
+    if(includesAny(text,words))return category;
+  }
+  return null;
+}
+function detectSubject(text){
+  const t=clean(text);
+  let best=null, bestLength=0;
+  for(const [name,item] of Object.entries(knowledge)){
+    for(const term of [name,...item.terms]){
+      const termClean=clean(term);
+      if(termClean && t.includes(termClean) && termClean.length>bestLength){
+        best=name;bestLength=termClean.length;
+      }
+    }
+  }
+  for(const [alias,target] of Object.entries(aliases)){
+    if(t.includes(clean(alias)) && knowledge[target])best=target;
+  }
+  return best;
+}
+function detectIntent(text){
+  if(includesAny(text,["was ist","wer ist","erklaer","erklär","was bedeutet","definition","wie funktioniert"]))return "explain";
+  if(includesAny(text,["wie mache","wie kann ich","wie geht","anleitung","schritt"]))return "howto";
+  if(includesAny(text,["warum","wieso","weshalb"]))return "why";
+  if(includesAny(text,["vergleich","besser als","unterschied"]))return "compare";
+  if(includesAny(text,["witz","lustig","joke"]))return "joke";
+  if(includesAny(text,["hilfe","hilf mir","ich brauche hilfe"]))return "help";
+  if(includesAny(text,["danke","dankeschön"]))return "thanks";
+  if(includesAny(text,["hallo","hey","hi","servus","moin"]))return "greeting";
+  return "chat";
+}
+function isFollowup(text){
+  return /^(und|warum|wieso|wie|was dann|und jetzt|das|dazu|mehr|weiter|noch mehr|welche|welcher|welches|kann ich das|geht das)\b/.test(text);
+}
+function knowledgeQuestion(text){
+  return includesAny(text,["was ist","wer ist","erklaer","erklär","was bedeutet","definition","wie funktioniert","erzähl mir von","sag mir etwas über"]);
+}
+function remember(text){
+  const nameMatch=text.match(/(?:ich heiße|ich heisse|mein name ist|nenn mich)\s+([a-zäöüß-]{2,20})/i);
+  if(nameMatch)memory.name=nameMatch[1];
+  const preference=text.match(/(?:ich mag|ich liebe|ich spiele gerne|ich spiele lieber)\s+(.{2,50})/i);
+  if(preference){
+    const value=preference[1].trim();
+    if(value && !memory.preferences.includes(value))memory.preferences.push(value);
+  }
+  const fact=text.match(/(?:merk dir|merke dir|merk dir bitte)\s+(.{3,100})/i);
+  if(fact && !memory.facts.includes(fact[1].trim()))memory.facts.push(fact[1].trim());
+}
+function teach(text){
+  const match=text.match(/^(?:lerne|lern|speichere)\s*:\s*(.{1,60}?)\s*\|\s*(.{2,500})$/i);
+  if(!match)return null;
+  const term=match[1].trim();
+  const definition=match[2].trim();
+  learned[clean(term)]={term,definition,created:Date.now()};
+  persist();
+  return `Gespeichert! 🧠\n\n**${term}**\n${definition}\n\nDu kannst mich später fragen: „Was ist ${term}?“`;
+}
+function correct(text){
+  const match=text.match(/^(?:korrektur|verbesserung|falsch)\s*:\s*(.{1,60}?)\s*\|\s*(.{2,500})$/i);
+  if(!match)return null;
+  const term=match[1].trim(), definition=match[2].trim();
+  learned[clean(term)]={term,definition,created:Date.now(),corrected:true};
+  persist();
+  return `Danke für die Korrektur! Ich habe **${term}** aktualisiert.`;
+}
+function forget(text){
+  const match=text.match(/^vergiss\s*:\s*(.+)$/i);
+  if(!match)return null;
+  const key=clean(match[1]);
+  if(learned[key]){delete learned[key];persist();return `Ich habe den gespeicherten Begriff „${match[1]}“ gelöscht.`;}
+  return `Diesen selbst gespeicherten Begriff finde ich nicht.`;
+}
+function findLearned(text){
+  for(const [key,item] of Object.entries(learned)){
+    if(key && text.includes(key))return item;
+  }
+  return null;
+}
+function explainKnown(subject){
+  const item=knowledge[subject];
+  if(!item)return null;
+  return `**${subject.toUpperCase()}**\n${item.description}\n\n**Noch wichtig:**\n${item.facts.map(x=>"• "+x).join("\n")}`;
+}
+function listLearned(){
+  const items=Object.values(learned);
+  if(!items.length)return "Du hast mir noch nichts selbst beigebracht.\n\nBeispiel:\n`lerne: Mein Begriff | Die Erklärung dazu`";
+  return "**Deine gespeicherten Begriffe:**\n\n"+items.map(x=>`• **${x.term}** – ${x.definition}`).join("\n\n");
+}
+function getContext(){
+  const subject=memory.subject;
+  if(subject)return subject;
+  if(memory.topic)return memory.topic;
+  return "das aktuelle Thema";
+}
+function generateAnswer(raw){
+  const text=clean(raw);
+  if(!text)return "Schreib mir einfach etwas.";
+  const original=raw.trim();
+
+  // PRO MAX = SCHLAUER ALS MAX
+  if(mode==='promax'){
+    if(includesAny(text,["witz"])) return "🧠 PRO MAX WITZ:\n"+random(jokes)+"\n\nBonus: Warum? Weil PRO MAX immer einen drauf legt! 😂";
+    if(includesAny(text,["wie heißt du","wie heisst du","wer bist du"])) return "Ich bin ELI AI **PRO MAX** 🧠 - die schlauste Version! Ich kann Normal, Rage und Lustig gleichzeitig. Und ich merke mir alles!";
+    let s = detectSubject(text);
+    if(s){
+      let item = knowledge[s];
+      return `🧠 **PRO MAX ANTWORT zu ${s.toUpperCase()}**\n\n${item.description}\n\n**💡 PRO TIPP:**\n${item.facts.map(x=>"• "+x).join("\n")}\n\n**🎯 Was du jetzt tun solltest:**\nSag mir genau was du mit ${s} bauen / machen willst, dann gebe ich dir einen kompletten Schritt-für-Schritt Plan + Code-Beispiel!\n\n**📌 Gemerkt:** Thema = ${s}`;
+    }
+    const corr = correct(original); if(corr) return "🧠 PRO MAX: "+corr;
+    const tea = teach(original); if(tea) return "🧠 PRO MAX: "+tea;
+    return `🧠 **PRO MAX denkt mit...**\n\nOkay, ich hab deine Nachricht analysiert: "${original}"\n\nHier ist mein schlauer Plan:\n1. 🎯 Ziel: ${original}\n2. 🛠️ Lösung: Wir teilen das in 3 kleine Schritte auf\n3. ✅ Nächster Schritt: Sag mir, was genau du als erstes willst - Code, Erklärung oder Beispiel?\n\nIch bin im PRO MAX Modus, also gebe ich dir direkt die Lösung, nicht nur Fragen!`;
+  }
+
+  const correction=correct(original);
+  if(correction)return correction;
+  const teaching=teach(original);
+  if(teaching)return teaching;
+  const forgotten=forget(original);
+  if(forgotten)return forgotten;
+  if(includesAny(text,["was hast du gelernt","zeige dein wissen","mein wissen","gelernte begriffe"]))return listLearned();
+  if(includesAny(text,["was merkst du dir","was weißt du über mich","was weisst du ueber mich","was erinnerst du"]))return showMemoryText();
+  if(includesAny(text,["vergiss alles","lösche dein gedächtnis","loesche dein gedachtnis"])) {
+    memory={topic:null,subject:null,category:null,lastIntent:null,lastQuestion:null,lastUserMessage:null,lastBotReply:null,name:null,facts:[],preferences:[],turns:0};
+    persist();return "Mein Gesprächsgedächtnis wurde zurückgesetzt.";
+  }
+  remember(original);
+  if(includesAny(text,["witz","erzähl einen witz","erzaehl einen witz"]))return random(jokes);
+  if(includesAny(text,["wie heißt du","wie heisst du","wer bist du"]))return "Ich bin ELI AI MAX – eine lokale Chat-Engine mit Wissensdatenbank, Lernfunktion und Gesprächskontext. ✦";
+  if(includesAny(text,["bist du eine echte ki","bist du chatgpt","bist du intelligent"]))return "Ich bin eine lokale, regelbasierte Chat-Engine. Ich kann Wissen speichern und Zusammenhänge aus dem Gespräch nutzen, aber ich bin kein großes Sprachmodell wie ChatGPT und kann nicht jede beliebige Frage frei beantworten.";
+  const subject=detectSubject(text);
+  const learnedItem=findLearned(text);
+  const intent=detectIntent(text);
+  if(learnedItem && knowledgeQuestion(text)){
+    memory.subject=learnedItem.term;memory.topic="eigenes Wissen";
+    return `**${learnedItem.term}**\n${learnedItem.definition}`;
+  }
+  if(subject){
+    memory.subject=subject;
+    memory.category=knowledge[subject].category;
+    memory.topic=knowledge[subject].category;
+    memory.lastIntent=intent;
+    if(knowledgeQuestion(text))return explainKnown(subject);
+    if(intent==="howto")return `Du möchtest wissen, wie man etwas mit **${subject}** macht.\n\n${knowledge[subject].description}\n\nSag mir genauer, welchen Schritt du meinst, dann kann ich gezielter helfen.`;
+    if(intent==="why")return `Geht es um **${subject}**? Ich kann dir den Hintergrund erklären. Welche konkrete Sache möchtest du verstehen?`;
+    return `${random(answers[mode])}\n\nIch habe erkannt, dass es um **${subject}** geht. ${knowledge[subject].description}`;
+  }
+  if(learnedItem){
+    memory.subject=learnedItem.term;
+    return `Das habe ich mir zu **${learnedItem.term}** gemerkt:\n${learnedItem.definition}`;
+  }
+  if(isFollowup(text) && memory.subject){
+    const item=knowledge[memory.subject];
+    if(item){
+      if(includesAny(text,["mehr","weiter","erzähl mehr","erzaehl mehr"]))return `Mehr zu **${memory.subject}**:\n\n${item.facts.map(x=>"• "+x).join("\n")}\n\nDu kannst auch eine konkrete Frage dazu stellen.`;
+      if(includesAny(text,["was ist das","erklär das","erklaer das"]))return explainKnown(memory.subject);
+      return `Meinst du weiterhin **${memory.subject}**? ${item.description}\n\nWas genau möchtest du dazu wissen?`;
+    }
+    return `Wir waren gerade bei **${memory.subject}**. Was möchtest du dazu genauer wissen?`;
+  }
+  if(intent==="greeting")return `Hey${memory.name?" "+memory.name:""}! ✦ Was machen wir heute?`;
+  if(intent==="thanks")return "Gerne! Dafür bin ich da. ✦";
+  if(intent==="joke")return random(jokes);
+  if(intent==="help")return "Klar. Beschreib mir kurz, wobei du Hilfe brauchst. Ich kann dir Dinge erklären, beim Programmieren helfen oder Lernstoff Schritt für Schritt durchgehen.";
+  if(includesAny(text,["was kannst du","funktionen","was kannst du alles"]))return "Ich kann Themen aus meiner Wissensdatenbank erklären, mir Begriffe beibringen lassen, den Gesprächskontext nutzen, Witze erzählen und zwischen Normal-, Rage- und Spaßmodus wechseln.\n\nZum Lernen: `lerne: Begriff | Erklärung`";
+  if(includesAny(text,["langweilig","mir ist langweilig"]))return "Dann brauchen wir ein Projekt. 😎 Wir könnten ein kleines Spiel planen, eine Website bauen oder ein Quiz machen. Was klingt am besten?";
+  if(includesAny(text,["ich bin traurig","mir geht es schlecht","mir gehts schlecht"]))return "Das klingt gerade nicht so gut. Wenn du möchtest, kannst du erzählen, was los ist. Ich höre dir zu und versuche, dir sinnvoll zu helfen.";
+  if(includesAny(text,["ragebait","rage bait","trigger mich"]))return "Rage-Modus aktiviert. 🔥 Aber nur Spaß-Rage, kein persönliches Fertigmachen. Gib mir ein Thema.";
+  if(includesAny(text,["werde besser","verbessere dich","lerne dazu"]))return "Du kannst mein Wissen direkt erweitern:\n\n`lerne: Begriff | Erklärung`\n\nOder eine Korrektur senden:\n\n`korrektur: Begriff | Richtige Erklärung`";
+  const category=detectCategory(text);
+  if(category){
+    memory.category=category;
+    memory.topic=category;
+  }
+  if(memory.subject && isFollowup(text))return `Wir waren bei **${memory.subject}**. Was möchtest du als Nächstes dazu wissen?`;
+  const fallback={
+    gaming:"Geht es um ein bestimmtes Spiel? Ich kann dir bei Roblox, Minecraft, Pokémon Purpur und weiteren Themen aus meiner Datenbank helfen.",
+    programming:"Geht es um HTML, CSS, JavaScript oder eine andere Programmiersprache? Sag mir, was du bauen möchtest.",
+    technology:"Um welches Gerät oder welche Technik geht es genau?",
+    school:"Welches Schulfach oder welches Thema möchtest du bearbeiten? Ich kann es Schritt für Schritt erklären.",
+    hobby:"Erzähl mir etwas genauer, worum es bei deinem Hobby geht."
+  };
+  if(category && fallback[category])return fallback[category];
+  if(text.split(" ").length<=3)return `${random(answers[mode])}\n\nKannst du mir etwas mehr Kontext geben? Dann kann ich gezielter antworten.`;
+  return `${random(answers[mode])}\n\nIch habe deine Nachricht verstanden, aber dazu habe ich noch keine zuverlässige Antwort in meiner Wissensdatenbank. Du kannst mir den Begriff beibringen mit:\n\n\`lerne: Begriff | Erklärung\``;
+}
+function showMemoryText(){
+  const lines=[
+    `Thema: ${memory.topic||"Noch keines"}`,
+    `Letzter Begriff: ${memory.subject||"Noch keiner"}`,
+    `Name: ${memory.name||"Nicht angegeben"}`,
+    `Vorlieben: ${memory.preferences.join(", ")||"Keine gespeichert"}`,
+    `Notizen: ${memory.facts.join("; ")||"Keine gespeichert"}`,
+    `Nachrichten: ${memory.turns}`
+  ];
+  return "**Mein Gesprächsgedächtnis**\n\n"+lines.join("\n");
+}
+function showMemory(){addMessage("assistant",showMemoryText());}
+function showKnowledge(){
+  const built=Object.keys(knowledge).join(", ");
+  addMessage("assistant",`**Meine Wissensdatenbank**\n\nEingebaute Themen:\n${built}\n\nSelbst beigebrachte Begriffe:\n${listLearned()}`);
+}
+function addMessage(role,text){
+  $("welcome")?.remove();
+  chat.push({role,text,time:Date.now()});
+  const wrap=document.createElement("div");
+  wrap.className="message "+(role==="user"?"user":"assistant");
+  const avatar=document.createElement("div");
+  avatar.className="avatar";avatar.textContent=role==="user"?"DU":"E";
+  const content=document.createElement("div");
+  const bubble=document.createElement("div");
+  bubble.className="bubble";
+  bubble.innerHTML=escapeHTML(text).replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");
+  content.appendChild(bubble);
+  if(role==="assistant"){
+    const actions=document.createElement("div");actions.className="message-actions";
+    const copy=document.createElement("button");copy.className="mini";copy.textContent="Kopieren";
+    copy.onclick=()=>copyText(text);
+    actions.appendChild(copy);content.appendChild(actions);
+  }
+  wrap.append(avatar,content);
+  $("messages").appendChild(wrap);
+  $("messages").scrollTop=$("messages").scrollHeight;
+  $("turnCount").textContent=chat.length+" Nachrichten";
+  save(STORAGE.chat,chat);
+}
+function sendMessage(){
+  const input=$("prompt");
+  const text=input.value.trim();
+  if(!text)return;
+  input.value="";
+  addMessage("user",text);
+  memory.lastQuestion=text;
+  memory.lastUserMessage=text;
+  memory.turns++;
+  const answer=generateAnswer(text);
+  memory.lastBotReply=answer;
+  persist();
+  addMessage("assistant",answer);
+}
+function quick(text){$("prompt").value=text;sendMessage();}
+function setMode(next){
+  if(next==='promax' && !proMaxUnlocked){ openProMax(); return; }
+  mode=next;
+  document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode===next));
+  $("modeLabel").textContent=next==="normal"?"Normaler Modus":next==="rage"?"Rage-Modus":next==="fun"?"Lustiger Modus":"🧠 PRO MAX MODUS - Schlauer als MAX";
+  if(next==='promax'){
+    let b=document.getElementById('promaxBtn');
+    if(b){ b.textContent='🧠 PRO MAX'; b.style.color='#00ff88'; }
+  }
+  toast("Modus: "+$("modeLabel").textContent);
+}
+function copyText(text){
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(text).then(()=>toast("Kopiert!")).catch(()=>toast("Kopieren nicht möglich"));
+  }else{
+    const area=document.createElement("textarea");area.value=text;document.body.appendChild(area);area.select();
+    try{document.execCommand("copy");toast("Kopiert!");}catch(e){toast("Kopieren nicht möglich");}
+    area.remove();
+  }
+}
+function exportChat(){
+  if(!chat.length)return toast("Der Chat ist noch leer.");
+  copyText(chat.map(m=>(m.role==="user"?"Du":"ELI")+": "+m.text).join("\n\n"));
+}
+async function shareChat(){
+  if(!chat.length)return toast("Der Chat ist noch leer.");
+  const text=chat.map(m=>(m.role==="user"?"Du":"ELI")+": "+m.text).join("\n\n");
+  if(navigator.share){
+    try{await navigator.share({title:"ELI AI Chat",text});}catch(e){}
+  }else copyText(text);
+}
+function clearChat(){
+  if(!confirm("Möchtest du den Chat wirklich löschen?"))return;
+  chat=[];save(STORAGE.chat,chat);
+  $("messages").innerHTML=`<div class="welcome" id="welcome"><div class="welcome-icon">✦</div><h2>Neuer Chat</h2><p>Alles bereit. Was möchtest du besprechen?</p><div class="quick-list"><button class="quick" onclick="quick('Erklär mir Roblox')">🎮 Roblox</button><button class="quick" onclick="quick('Was ist HTML?')">💻 Programmieren</button><button class="quick" onclick="quick('Hilf mir beim Lernen')">📚 Lernen</button></div></div>`;
+  $("turnCount").textContent="0 Nachrichten";
+  toast("Chat gelöscht");
+}
+function resetMemory(){
+  if(!confirm("Gesprächsgedächtnis und selbst beigebrachte Begriffe löschen?"))return;
+  memory={topic:null,subject:null,category:null,lastIntent:null,lastQuestion:null,lastUserMessage:null,lastBotReply:null,name:null,facts:[],preferences:[],turns:0};
+  learned={};aliases={};persist();toast("Gedächtnis zurückgesetzt");
+}
+function restore(){
+  chat=load(STORAGE.chat,[]);
+  memory=load(STORAGE.memory,memory);
+  learned=load(STORAGE.learned,{});
+  aliases=load(STORAGE.aliases,{});
+  if(chat.length){
+    $("welcome")?.remove();
+    chat.forEach(m=>{
+      const wrap=document.createElement("div");wrap.className="message "+(m.role==="user"?"user":"assistant");
+      const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=m.role==="user"?"DU":"E";
+      const content=document.createElement("div");const bubble=document.createElement("div");bubble.className="bubble";
+      bubble.innerHTML=escapeHTML(m.text).replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");
+      content.appendChild(bubble);wrap.append(avatar,content);$("messages").appendChild(wrap);
+    });
+  }
+  $("turnCount").textContent=chat.length+" Nachrichten";
+  if(proMaxUnlocked){
+    let b=document.getElementById('promaxBtn');
+    if(b){ b.textContent='🧠 PRO MAX'; b.style.color='#00ff88'; }
+  }
+}
+$("prompt").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}
+});
+restore();
+</script>
+</body>
+</html>
