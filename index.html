@@ -8,7 +8,6 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:#0f0f0f;color:#fff;font-family:Arial,sans-serif;height:100%;overflow:hidden}
 body{display:flex}
-/* FIX: Rage-Rot nur wenn wirklich Ragebait an ist, sonst nie! */
 body.giga-mode{background:linear-gradient(135deg,#0f0f0f,#1a0033,#001a33,#330033,#0f0f0f);background-size:400% 400%;animation:gigaBg 6s ease infinite}
 @keyframes gigaBg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 body.theme-feuer{background:linear-gradient(135deg,#1a0000,#ff4400,#ffaa00,#1a0000)!important;background-size:400% 400%;animation:gigaBg 4s ease infinite}
@@ -20,6 +19,7 @@ body.theme-gruen{background:linear-gradient(135deg,#001a00,#00ff88,#00cc00,#001a
 body.theme-pink{background:linear-gradient(135deg,#1a001a,#ff0080,#ff66aa,#1a001a)!important;background-size:400% 400%;animation:gigaBg 5s ease infinite}
 body.theme-dark{background:#000!important}
 body.rage-mode{background:linear-gradient(135deg,#1a0000,#ff0000,#ff4400,#1a0000)!important;background-size:400% 400%;animation:gigaBg 2s ease infinite}
+/* FIX: Sidebar IMMER als Drawer, auch auf iPad! */
 .sidebar{width:260px;background:#141414;padding:16px 12px;display:flex;flex-direction:column;gap:6px;flex-shrink:0;border-right:1px solid #222;overflow-y:auto;position:fixed;left:-280px;top:0;bottom:0;z-index:100;transition:left .25s;box-shadow:0 0 30px #000}
 .sidebar.open{left:0}
 .sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:99}
@@ -88,7 +88,6 @@ body.rage-mode{background:linear-gradient(135deg,#1a0000,#ff0000,#ff4400,#1a0000
 .modal-box button.grey{background:#333;color:#fff}
 code{background:#000;color:#7CFF00;padding:2px 5px;border-radius:6px;display:block;overflow:auto;font-size:13px}
 textarea{width:100%;height:120px;background:#000;color:#fff;border-radius:8px;padding:8px;font-size:14px}
-@media(min-width:701px){.sidebar{position:static;left:0}.sidebar-overlay{display:none!important}}
 </style>
 </head>
 <body>
@@ -154,7 +153,7 @@ textarea{width:100%;height:120px;background:#000;color:#fff;border-radius:8px;pa
     <div class="auto-voice" id="autoVoiceBox"><input type="checkbox" id="autoVoice" onchange="saveAutoVoice()"> <label for="autoVoice">🔊 Auto-Vorlesen an (nur GIGA)</label></div>
     <div class="score-box" id="scoreBox">🏆 Punktestand: <b id="scoreText">Du: 0 - Ich: 0</b> <button class="game-btn" onclick="resetScore()">Reset</button></div>
     <div id="chat"></div>
-    <div style="font-size:11px;opacity:.5;text-align:center;margin-top:16px">ELI AI V18 FIX - Schlauer als ChatGPT.</div>
+    <div style="font-size:11px;opacity:.5;text-align:center;margin-top:16px">ELI AI V19 - Schlauer als ChatGPT.</div>
   </div>
   <div class="inputbar">
     <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleImage(this)">
@@ -201,7 +200,6 @@ function sexualSafeReply(){
   let a=["Hey, darüber reden wir hier nicht. Lass uns über was anderes quatschen! 😊 Willst du lieber spielen, ein Quiz machen oder einen Rap hören?","Nope, das machen wir hier nicht. Alles gut! 😊 Lass uns was Cooles machen - Turnier? Schreib 'turnier'!","Stopp, das Thema lassen wir. Kein Stress! 😄 Was geht sonst so bei dir? Zockst du gerade was?"];
   return a[Math.floor(Math.random()*a.length)];
 }
-// FIX: Rage-Mode wird beim Start AUS gemacht, wenn Perso nicht Ragebait ist!
 let rageMode = false;
 try{ rageMode = safeGet("eli_rage_mode","0")=="1" && perso=="Ragebait" && isGiga(); }catch(e){ rageMode=false; }
 let rageCount = parseInt(safeGet("eli_rage_count","0")||"0");
@@ -212,7 +210,6 @@ function updateRageUI(){
   document.getElementById("rageLevel").innerText = rageLevel;
   safeSet("eli_rage_count", rageCount);
   safeSet("eli_rage_mode", rageMode?"1":"0");
-  // Wenn Rage aus ist, Rot sofort weg!
   if(!rageMode || perso!="Ragebait"){ document.body.classList.remove("rage-mode"); }
 }
 function setRageMode(on){
@@ -258,9 +255,10 @@ function setTheme(t){
   currentTheme=t; safeSet("eli_theme",t);
   document.body.classList.remove("theme-feuer","theme-eis","theme-neon","theme-gold","theme-lila","theme-gruen","theme-pink","theme-dark");
   if(t!="giga") document.body.classList.add("theme-"+t);
-  // FIX: Wenn Theme gesetzt wird, Rage-Rot weg!
   if(perso!="Ragebait") document.body.classList.remove("rage-mode");
-  add("🎨 Theme geändert zu: <b>"+t.toUpperCase()+"</b>! Sieht krass aus! 🔥","b giga");
+  // FIX: Kein Chat-Spam mehr! Nur Farbe ändern, keine Nachricht!
+  // Optional: Kurz im Input zeigen
+  let inp=document.getElementById("inp"); if(inp){ let old=inp.placeholder; inp.placeholder="Theme "+t.toUpperCase()+" an! 🎨"; setTimeout(()=>{inp.placeholder="Frag mich was...";},1500); }
 }
 function applyThemeOnLoad(){ if(isGiga() && currentTheme!="giga" && perso!="Ragebait") document.body.classList.add("theme-"+currentTheme); }
 function updateLevelUI(){
@@ -274,7 +272,6 @@ function updateLevelUI(){
   if(!isGiga()){document.body.classList.remove("theme-feuer","theme-eis","theme-neon","theme-gold","theme-lila","theme-gruen","theme-pink","theme-dark")}
   else applyThemeOnLoad();
   updateMood(0); updateRageUI();
-  // FIX: Sidebar beim Start immer zu!
   closeSidebar();
 }
 function lockedMsg(need){return "🔒 Gesperrt! Du bist auf <b>"+version+"</b>. Du brauchst <b>"+need+"</b>! Oben auf ▼ + Code!"}
@@ -337,7 +334,7 @@ function setPerso(p,el){
 function versionKlicken(v){document.getElementById("dropdown").style.display="none";if(v=="MAX"){setVersion("MAX");return}if(unlocked[v]){setVersion(v);return}currentWunsch=v;openCodeModal(v)}
 function openCodeModal(v){currentWunsch=v||currentWunsch;document.getElementById("modalTitle").innerText="Code für "+currentWunsch;document.getElementById("modalSub").innerText="Code eingeben - Enter geht auch!";document.getElementById("codeModal").style.display="flex";document.getElementById("codeInput").value="";setTimeout(()=>document.getElementById("codeInput").focus(),100)}
 function closeCodeModal(){document.getElementById("codeModal").style.display="none"}
-function checkCode(){let c=document.getElementById("codeInput").value.trim();if(hashCode(c)===HASHES[currentWunsch]){unlocked[currentWunsch]=true;closeCodeModal();setVersion(currentWunsch);if(isGiga())confetti();add("✅ "+currentWunsch+" FREI! 🔥 "+(isGiga()?"💎 GIGA V18 FIX AN!":""),"b "+(isGiga()?"giga":currentWunsch.includes("MEGA")?"mega":""))}else alert("❌ Falscher Code!")}
+function checkCode(){let c=document.getElementById("codeInput").value.trim();if(hashCode(c)===HASHES[currentWunsch]){unlocked[currentWunsch]=true;closeCodeModal();setVersion(currentWunsch);if(isGiga())confetti();add("✅ "+currentWunsch+" FREI! 🔥 "+(isGiga()?"💎 GIGA V19 AN!":""),"b "+(isGiga()?"giga":currentWunsch.includes("MEGA")?"mega":""))}else alert("❌ Falscher Code!")}
 function setVersion(v){version=v;document.getElementById("versionName").innerText=v;if(!isGiga() && perso=="Ragebait"){perso="Normal";document.body.classList.remove("rage-mode");}updateLevelUI();saveChat()}
 function scrollChat(){let c=document.getElementById("contentScroll");c.scrollTop=c.scrollHeight}
 function add(t,c){
@@ -628,8 +625,8 @@ function gigaExtra(x,orig){
   if(has(norm,["xp","level"])) return "💎 DEIN GIGA XP: <b>"+gigaXP+" XP</b> | Level <b>"+(Math.floor(gigaXP/100)+1)+"</b> | Theme: "+currentTheme+" | Stimmung: "+mood+"/100";
   if(has(norm,["theme","thema","design","farbe"])){
     let themes=["feuer","eis","neon","gold","lila","gruen","pink","dark","giga"];
-    for(let th of themes){if(norm.includes(th)){setTheme(th);return "🎨 Theme "+th+" an!"+addXP(5)}}
-    return "🎨 GIGA THEMES: feuer, eis, neon, gold, lila, gruen, pink, dark, giga<br>Schreib: 'theme feuer'!";
+    for(let th of themes){if(norm.includes(th)){setTheme(th);return "🎨 Theme "+th+" an! (ohne Spam)";}}
+    return "🎨 GIGA THEMES: feuer, eis, neon, gold, lila, gruen, pink, dark, giga<br>Schreib: 'theme feuer' oder klick links auf die Punkte!";
   }
   if(has(norm,["notiz"])){
     if(has(norm,["loschen"])) {notizen=[];saveNotizen();return "🗑️ Alle Notizen gelöscht!"}
@@ -722,8 +719,12 @@ function reply(t){
   return "✅ "+version+" sagt: '"+t+"' - Ich kann nur chatten! Für mehr: Oben auf ▼ + Code!";
 }
 let saved=safeGet("eli_chat","");
-if(saved){chat.innerHTML=saved;scrollChat()}else{add("Hi! Ich bin ELI AI V18 FIX 👑💎🧠<br><br>Jetzt geht's wieder! Sidebar ist zu, Rot ist weg, Chat ist da! Frag mich was!","b")}
-// FIX: Beim Start Sidebar zu + Rot weg + Hauptbereich zeigen!
+if(saved){
+  // FIX: Alte Theme-Spam Nachrichten rausfiltern!
+  let temp=document.createElement("div"); temp.innerHTML=saved;
+  temp.querySelectorAll(".msg").forEach(m=>{ if(m.textContent.includes("Theme geändert zu:")) m.remove(); });
+  chat.innerHTML=temp.innerHTML; scrollChat(); saveChat();
+}else{add("Hi! Ich bin ELI AI V19 👑💎🧠<br><br>Jetzt ohne Theme-Spam! Klick einfach auf die Farb-Punkte, Farbe ändert sich sofort, ohne Chat-Spam! Frag mich was!","b")}
 closeSidebar();
 document.body.classList.remove("rage-mode");
 if(perso!="Ragebait"){ document.body.classList.remove("rage-mode"); rageMode=false; safeSet("eli_rage_mode","0"); }
