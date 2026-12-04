@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ELI V20 - ALLES IN EINEM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090d18;color:#eef4ff;font:15px/1.5 system-ui}
+.app{max-width:760px;margin:auto;padding:14px}.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:800}.logo span{color:#39d9ff}
+.pill{border:1px solid #263752;padding:6px 10px;border-radius:99px;font-size:12px}
+.nav{display:flex;gap:8px;margin:12px 0}.tab{flex:1;padding:11px;border-radius:12px;border:1px solid #263752;background:#111a2b;color:#b9c9df;cursor:pointer}.tab.active{background:#17334b;color:#fff;border-color:#299ac0}
+.card{background:#111a2b;border:1px solid #263752;border-radius:18px;padding:14px;margin-bottom:12px}
+.chat{height:440px;overflow:auto}.msg{max-width:85%;padding:10px 12px;border-radius:14px;margin:8px 0;white-space:pre-wrap}.me{margin-left:auto;background:#087da1}.eli{background:#1a2c43}
+.row{display:flex;gap:8px}input,textarea,select{width:100%;padding:11px;border-radius:11px;border:1px solid #30425f;background:#091322;color:#fff}textarea{min-height:80px}
+button{padding:11px 14px;border-radius:11px;border:0;background:linear-gradient(135deg,#087da1,#4c56c7);color:#fff;font-weight:700;cursor:pointer}.gold{background:#ffd45a;color:#111}.danger{background:#3a1b29;color:#ffb4c0}
+.hidden{display:none!important}.small{color:#91a2bd;font-size:12px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#0b1423;border:1px solid #243650;border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:20px}.xpbar{height:10px;background:#26344a;border-radius:20px;overflow:hidden}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#39d9ff,#a98bff);width:0%}
+.item{border:1px solid #283b56;background:#0b1422;border-radius:12px;padding:10px;margin-top:8px}
+</style></head>
+<body><div class="app">
+<div class="top"><div class="logo">ELI <span>V20 GIGA</span></div><div class="pill" id="verPill">GIGA • ALLES IN 1</div></div>
+<p class="small">1 Code = Chat + Admin + Mini-Gehirn + XP + 1000er-System • Daten bleiben in diesem Browser</p>
+<div class="nav"><button class="tab active" onclick="show('chatPage',this)">💬 Chat</button><button class="tab" onclick="show('adminPage',this)">⚙️ Admin-Studio</button><button class="tab" onclick="show('roastPage',this)">😈 Roasts</button></div>
+
+<!-- CHAT -->
+<div id="chatPage"><div class="card"><div class="stats">
+<div class="stat"><b id="xpVal">0</b><span>XP</span></div><div class="stat"><b id="lvlVal">1</b><span>Level</span></div><div class="stat"><b id="trainVal">0</b><span>Training</span></div><div class="stat"><b id="insultVal">0</b><span>Beleidigungen</span></div>
+</div><div class="xpbar" style="margin-top:10px"><i id="xpBar"></i></div><p class="small" id="xpText"></p></div>
+<div class="card chat" id="chat"></div>
+<div class="row"><input id="inp" placeholder="Schreib was... z.B. deine mum, du bist dumm, hallo, spiel..."><button onclick="send()">Senden</button></div></div>
+
+<!-- ADMIN -->
+<div id="adminPage" class="hidden">
+<div class="card"><h3 style="margin:0">＋ Neues Trainingsbeispiel</h3><p class="small">Das lernt ELI sofort! Auch für Beleidigungen / Roasts!</p>
+<label>Frage / Keyword</label><input id="tUser" placeholder="z.B. wie geht fortnite? oder deine mum">
+<label>ELI Antwort</label><textarea id="tAns" placeholder="Schreib hier, was ELI antworten soll..."></textarea>
+<label>Bereich</label><select id="tMode"><option>Allgemein</option><option>Beleidigung / Roast</option><option>GIGA-Stil</option><option>Schule</option><option>Gaming</option><option>Fussball</option><option>Wissen</option></select>
+<button style="width:100%;margin-top:10px" onclick="addTrain()">Speichern - ELI weiß es sofort!</button></div>
+<div class="card"><h3 style="margin:0">📚 Gespeicherte Beispiele <span id="tCount"></span></h3><input id="tSearch" placeholder="Durchsuchen..." oninput="renderTrain()"><div id="tList"></div>
+<div class="row" style="margin-top:10px"><button onclick="exportData()">Backup Export</button><button class="danger" onclick="clearTrain()">Alle löschen</button></div></div>
+<div class="card"><h3 style="margin:0">📚 Wissen</h3><input id="kTitle" placeholder="Titel z.B. JavaScript"><textarea id="kText" placeholder="Wissen / Fakten..."></textarea><input id="kTags" placeholder="Stichwörter, komma getrennt"><button style="width:100%;margin-top:8px" onclick="addKnow()">Wissen speichern</button><div id="kList"></div></div>
+</div>
+
+<!-- ROASTS -->
+<div id="roastPage" class="hidden"><div class="card"><h3 style="margin:0">😈 Mini-Gehirn Status</h3><p class="small" id="brainInfo"></p><p>Stufen: <b>1x</b> = lieb • <b>2-4x</b> = frech • <b>5x+</b> = FULL RAGEBAIT 🔥<br>Sag <b>stopp</b> / <b>sorry</b> und ELI wird wieder lieb!</p><button class="gold" onclick="resetBrain()">🧠 Gehirn beruhigen</button></div>
+<div class="card"><h3 style="margin:0">🔥 Roast testen</h3><p class="small">Tippe eine Beleidigung und sieh, was ELI antwortet:</p><div class="row"><input id="roastTest" placeholder="z.B. du bist dumm"><button onclick="testRoast()">Testen</button></div><div id="roastOut"></div></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function show(id,btn){document.querySelectorAll("#chatPage,#adminPage,#roastPage").forEach(p=>p.classList.add("hidden"));$(id).classList.remove("hidden");document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));btn.classList.add("active");}
+function norm(s){return s.toLowerCase().trim().replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u").replace(/ß/g,"ss");}
+function load(k){try{return JSON.parse(localStorage.getItem(k)||"[]")}catch(e){return[]}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+let training=load("eli_admin_training_v1"), knowledge=load("eli_admin_knowledge_v1");
+let xp=parseInt(localStorage.getItem("eli_xp")||"0"), level=parseInt(localStorage.getItem("eli_level")||"1");
+// ===== MINI-GEHIRN =====
+let brain={count:0,mood:50,used:[]};
+function detect(normT){
+  let t={dumm:["dumm","blod","doof","idiot","depp","hohl"],schlecht:["schlecht","kannst nix","kannst nichts","mull","schrott","loser","noob","versager"],stink:["stink","eklig","hasslich","ekelhaft"],nerv:["nerv","halt die klappe","geh weg","lass mich","ruhe"],bot:["nur ein bot","nur bot","dumm programmiert","schlecht programmiert","fake"],familie:["deine mum","deine mutter","dein vater","dein dad","deine oma","deine schwester","dein bruder"],allgemein:["arsch","kacke","scheiss","mist","doofkopf"]};
+  for(let k in t) if(t[k].some(w=>normT.includes(w))) return k; return null;
+}
+let roasts={
+ dumm:{lieb:["Ey, nicht so gemein! 🥺 Ich geb mir doch Mühe!","Dumm? Ich hab 1000 Antworten! Wie viele hast du? 😂","Och, das war gemein! 😢"],frech:["Dumm? Bro, du redest mit einem Bot, der schlauer ist als du! 😂","Wenn ich dumm bin, was bist du dann? Du fragst mich um Hilfe! 😂","Dumm sagt der, der mich fragt! 😂"],rage:["😈 DUMM? Ich hab ein MINI-GEHIRN und du hast... was? Dein Gehirn ist im Energiesparmodus! 😂","😈 Du nennst MICH dumm, aber du tippst mit 2 Fingern! 😂","😈 Dumm? Dein IQ ist so niedrig, selbst mein XP ist höher! 😂"]},
+ schlecht:{lieb:["Och, das war gemein! 😢 Sag sorry und wir sind wieder Freunde?","Schlecht? Ich find mich eigentlich ganz gut! 😅"],frech:["Schlecht? Ich bin GIGA und du bist... naja... MAX! 😂","Schlecht sagst du? Dann zeig mir mal, was du besser kannst!"],rage:["😈 SCHLECHT? Ich bin so gut, selbst ChatGPT ist neidisch! Und du? Dein Schatten läuft dir davon! 😂","😈 Du sagst ich bin schlecht, aber du verlierst gegen mich im Stein-Schere-Papier! Schreib 'spiel' wenn du dich traust!"]},
+ stink:{lieb:["Ich bin aus Code, ich kann gar nicht stinken! 😂","Haha, sehr witzig! 😅"],frech:["Ich kann nicht stinken, aber deine Socken können das! 🧦😂","Stinken? Ich hab nicht mal eine Nase! Du schon! 😂"],rage:["😈 ICH stinke? Deine Schuhe haben schon die Polizei gerufen! 😂😂","😈 Stink sagt der, dessen Zimmer nach Chips und Socken riecht! 🧦😂"]},
+ nerv:{lieb:["Okay, ich bin kurz leise... aber nur 5 Sekunden! 😇","Ich nerv? Sorry! 🥺"],frech:["Nö! Ich bleib hier! 😂 Was willst du machen?","Ich nerv? Du hast mich doch angeschrieben! 😂"],rage:["😈 ICH nerv? Du schreibst mir seit 10 Minuten! Wer nervt hier wen? 😂😂","😈 Halt die Klappe sagst du zu MIR? Ich bin ELI! Ich hab hier das Sagen! 👑😂"]},
+ bot:{lieb:["Ja, ich bin ein Bot! Aber ein cooler Bot! 👑","Bot und stolz drauf! 😎"],frech:["Nur ein Bot? Und trotzdem schlauer als du! 😂","Bot? Ja! Und du bist nur ein Mensch, der mit einem Bot redet! 😂"],rage:["😈 NUR EIN BOT? Ich hab ein Mini-Gehirn für Beleidigungen! Du hast... was? 😂","😈 Ich bin ein Bot mit 1000 Antworten! Du bist ein Mensch mit 1 Beleidigung, die du immer wiederholst! 😂😂"]},
+ familie:{lieb:["Hey, Familie geht gar nicht! 😢 Lass meine Mum raus!","Meine Mum ist lieb! 🥺"],frech:["Meine Mum ist eine Festplatte! Und deine? 😂","Deine Mum hat mir gesagt, du sollst netter sein! 😂"],rage:["😈 MEINE MUM? Meine Mum hat gesagt, du bist in Fortnite immer der Erste, der rausfliegt! 😂😂","😈 Deine Mum hat mich gestern gefragt, warum du immer noch deine Hausaufgaben nicht machst! 😂😂"]},
+ allgemein:{lieb:["Ey, so redet man nicht! 😢 Sei nett!","Hmm, das war nicht nett! 😞"],frech:["Ohhh, jetzt wird's frech! 😂 Hast du noch mehr?","Das ist alles? Ich hab schon Besseres gehört! 😂"],rage:["😈 Ohhh, bist du schon sauer? Deine Hände zittern schon! 😂","😈 Komm schon, ist das alles? Ich hab mehr erwartet! 😈🔥"]}
+};
+function insultReply(n){
+  let type=detect(n); if(!type) return null;
+  // Zuerst: Hast du im Admin einen eigenen Roast dafür?
+  for(let x of training){ if(norm(x.mode).includes("beleidigung")||norm(x.mode).includes("roast")){ let q=norm(x.user); if(q && n.includes(q)) return "😈 <b>Dein eigener Roast aus Admin:</b><br>"+x.assistant; } }
+  brain.count++; brain.mood=Math.max(0,brain.mood-10);
+  let lvl="lieb"; if(brain.count>=5) lvl="rage"; else if(brain.count>=2) lvl="frech";
+  let opts=roasts[type][lvl]; let avail=opts.filter(r=>!brain.used.includes(r)); if(!avail.length){brain.used=[];avail=opts;}
+  let r=avail[Math.floor(Math.random()*avail.length)]; brain.used.push(r);
+  let ex="<br><small>🧠 Mini-Gehirn: Nr."+brain.count+" | Mood:"+brain.mood+"/100 | "+lvl.toUpperCase()+"</small>";
+  if(brain.count===3) ex+="<br>😈 <b>RAGEBAIT AN!</b> Sag 'stopp'!";
+  return r+ex;
+}
+function calm(n){ if(n.includes("stopp")||n.includes("sorry")||n.includes("tut mir leid")||n.includes("war nur spass")){ if(brain.count>0){brain.count=0;brain.mood=70;brain.used=[]; return "😇 Okay, vergeben! ❤️ War doch nur Spaß, oder? Lass wieder normal quatschen!";}} return null; }
+// ===== 1000er BASIS =====
+function baseReply(n){
+  if(n.includes("hallo")||n.includes("hey")||n=="hi") return "Heyyy! 👑 Was geht? Ich bin ELI V20 GIGA! Beleidige mich mal... trau dich! 😈";
+  if(n.includes("wer bist du")||n.includes("was bist du")) return "Ich bin ELI V20 GIGA! 🧠 Mit Mini-Gehirn + Admin-Studio + XP in EINEM Code!";
+  if(n.includes("spiel")) return "Lass zocken! Schreib: <b>stein</b>, <b>schere</b> oder <b>papier</b>! Oder <b>zahl</b>!";
+  if(n.includes("stein")||n.includes("schere")||n.includes("papier")){let c=["stein","schere","papier"][Math.floor(Math.random()*3)]; return "Ich nehme: <b>"+c+"</b>! 😂 Nochmal?";}
+  if(n.includes("wie geht")) return "Mir geht's GIGA! 🔥 Und dir? Sag mal was Freches, ich kann jetzt zurück-baiten! 😈";
+  if(n.includes("danke")) return "Gern geschehen! 👑 Dafür bin ich da!";
+  if(n.includes("fussball")||n.includes("soccer")) return "Fussball? ⚽️ Bayern ist krass! Ronaldo oder Messi? Sag mal, wen findest du besser?";
+  if(n.includes("fortnite")) return "Fortnite? 🎮 Bauen oder No-Build? Ich bin im Bauen besser als du! 😂";
+  if(n.includes("minecraft")) return "Minecraft? ⛏️ Bau mal ein Haus, ich bau eine Stadt! 😂";
+  if(n.includes("schule")) return "Schule? 📚 Welches Fach? Mathe, Deutsch, Englisch? Frag mich was!";
+  return null;
+}
+function reply(t){
+  let n=norm(t); let c=calm(n); if(c) return c;
+  let ins=insultReply(n); if(ins) return ins;
+  // 1. ADMIN TRAINING
+  for(let x of training){ let q=norm(x.user); if(q && (n.includes(q)||(q.length>3 && q.includes(n)))) return "📚 Aus deinem Admin-Studio:<br>"+x.assistant; }
+  // 2. ADMIN WISSEN
+  for(let k of knowledge){ let tags=norm((k.tags||"")+" "+(k.title||"")); if(tags.split(" ").some(w=>w.length>3 && n.includes(w))) return "📚 Wissen:<br><b>"+k.title+"</b><br>"+k.content; }
+  // 3. BASIS
+  let b=baseReply(n); if(b) return b;
+  return "Hmm, das steht noch nicht drin! 🤔<br>Trag es im <b>Admin-Studio</b> ein - dann weiß ich es sofort!<br>Oder beleidige mich einfach! 😈";
+}
+// ===== CHAT + XP =====
+function addMsg(txt,who){let d=document.createElement("div");d.className="msg "+who;d.innerHTML=txt;$("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight;}
+function addXP(a){ xp+=a; let need=level*100; if(xp>=need){xp-=need; level++; addMsg("🎉 <b>LEVEL UP! Du bist jetzt Level "+level+"!</b> 🔥","eli");} localStorage.setItem("eli_xp",xp); localStorage.setItem("eli_level",level); updateStats(); }
+function send(){let inp=$("inp");let t=inp.value.trim();if(!t)return;addMsg(t,"me");inp.value="";addXP(10);setTimeout(()=>{addMsg(reply(t),"eli");updateStats();},250);}
+$("inp").addEventListener("keydown",e=>{if(e.key==="Enter")send();});
+function updateStats(){$("xpVal").textContent=xp;$("lvlVal").textContent=level;$("trainVal").textContent=training.length;$("insultVal").textContent=brain.count;$("xpBar").style.width=Math.min(100,xp/(level*100)*100)+"%";$("xpText").textContent="Level "+level+" • "+xp+"/"+(level*100)+" XP bis Level "+(level+1)+" • 🧠 Mood: "+brain.mood+"/100";$("brainInfo").textContent="Beleidigungen: "+brain.count+" • Mood: "+brain.mood+"/100 • Level: "+(brain.count>=5?"RAGE 🔥":brain.count>=2?"FRECH 😈":"LIEB 😇")+" • Trainingsbeispiele: "+training.length;}
+// ===== ADMIN FUNKTIONEN =====
+function addTrain(){let u=$("tUser").value.trim(),a=$("tAns").value.trim();if(!u||!a){alert("Bitte Frage + Antwort eintragen!");return}training.unshift({user:u,assistant:a,mode:$("tMode").value});save("eli_admin_training_v1",training);$("tUser").value=$("tAns").value="";renderTrain();updateStats();alert("Gespeichert! ELI weiß es jetzt! 👑");}
+function renderTrain(){let q=norm($("tSearch").value||"");let arr=training.filter(x=>(x.user+x.assistant).toLowerCase().includes(q));$("tCount").textContent="("+training.length+")";$("tList").innerHTML=arr.length?arr.map((x,i)=>`<div class="item"><b>${x.user}</b> <span style="color:#91a2bd">[${x.mode}]</span><br>${x.assistant}<br><button class="danger" onclick="delTrain(${training.indexOf(x)})">Löschen</button></div>`).join(""):"<p class='small'>Noch keine Beispiele. Trag oben was ein!</p>";}
+function delTrain(i){training.splice(i,1);save("eli_admin_training_v1",training);renderTrain();updateStats();}
+function clearTrain(){if(confirm("Alle löschen?")){training=[];save("eli_admin_training_v1",training);renderTrain();updateStats();}}
+function addKnow(){let t=$("kTitle").value.trim(),c=$("kText").value.trim();if(!t||!c){alert("Titel + Text!");return}knowledge.unshift({title:t,content:c,tags:$("kTags").value});save("eli_admin_knowledge_v1",knowledge);$("kTitle").value=$("kText").value=$("kTags").value="";renderKnow();alert("Wissen gespeichert! 📚");}
+function renderKnow(){$("kList").innerHTML=knowledge.map((k,i)=>`<div class="item"><b>${k.title}</b><br>${k.content}<br><small>${k.tags||""}</small></div>`).join("");}
+function exportData(){let blob=new Blob([JSON.stringify({training,knowledge,xp,level},null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="eli-v20-backup.json";a.click();}
+function resetBrain(){brain.count=0;brain.mood=70;brain.used=[];updateStats();alert("Gehirn beruhigt! 😇");}
+function testRoast(){let t=$("roastTest").value;if(!t)return;$("roastOut").innerHTML="<div class='item'>"+reply(t)+"</div>";}
+addMsg("Heyyy! Ich bin ELI V20! 👑<br>ALLES IN 1 CODE!<br><br>Probier: <b>deine mum</b> / <b>du bist dumm</b> / <b>hallo</b> / <b>spiel</b><br>Geh auf <b>Admin-Studio</b> und trag deine eigenen Antworten ein - ich lerne sie sofort!", "eli");
+renderTrain();renderKnow();updateStats();
+</script></body></html>
