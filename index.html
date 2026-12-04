@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ELI AI - SCHLAUER ALS CHATGPT</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f0f0f;color:#fff;font-family:Arial;display:flex;height:100vh;overflow:hidden}
+body.giga-mode{background:linear-gradient(135deg,#0f0f0f,#1a0033,#001a33,#330033,#0f0f0f);background-size:400% 400%;animation:gigaBg 6s ease infinite}
+@keyframes gigaBg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+body.theme-feuer{background:linear-gradient(135deg,#1a0000,#ff4400,#ffaa00,#1a0000)!important;background-size:400% 400%;animation:gigaBg 4s ease infinite}
+body.theme-eis{background:linear-gradient(135deg,#001a33,#00ccff,#ffffff,#001a33)!important;background-size:400% 400%;animation:gigaBg 4s ease infinite}
+body.theme-neon{background:linear-gradient(135deg,#000,#ff00ff,#00ff00,#000)!important;background-size:400% 400%;animation:gigaBg 3s ease infinite}
+body.theme-gold{background:linear-gradient(135deg,#1a1200,#FFD700,#ffaa00,#1a1200)!important;background-size:400% 400%;animation:gigaBg 5s ease infinite}
+body.theme-lila{background:linear-gradient(135deg,#1a0033,#9900ff,#ff00ff,#1a0033)!important;background-size:400% 400%;animation:gigaBg 5s ease infinite}
+body.theme-gruen{background:linear-gradient(135deg,#001a00,#00ff88,#00cc00,#001a00)!important;background-size:400% 400%;animation:gigaBg 5s ease infinite}
+body.theme-pink{background:linear-gradient(135deg,#1a001a,#ff0080,#ff66aa,#1a001a)!important;background-size:400% 400%;animation:gigaBg 5s ease infinite}
+body.theme-dark{background:#000!important}
+body.rage-mode{background:linear-gradient(135deg,#1a0000,#ff0000,#ff4400,#1a0000)!important;background-size:400% 400%;animation:gigaBg 2s ease infinite}
+body.giga-mode .topbar{background:linear-gradient(90deg,#FFD700,#00e5ff,#ff00ff,#FFD700);background-size:300% 100%;animation:gigaBg 3s linear infinite;color:#000}
+body.giga-mode .logo span{color:#00e5ff;text-shadow:0 0 15px #00e5ff}
+body.giga-mode .msg.b{border:1px solid #00e5ff;box-shadow:0 0 15px #00e5ff44}
+body.giga-mode .inputbar button{background:linear-gradient(90deg,#FFD700,#00e5ff);color:#000}
+.sidebar{width:240px;background:#141414;padding:16px 12px;display:flex;flex-direction:column;gap:6px;flex-shrink:0;border-right:1px solid #222;overflow-y:auto}
+.sidebar.open{display:flex;position:fixed;left:0;top:0;bottom:0;z-index:100}
+.logo{font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px;padding:4px 8px 14px}
+.logo span{color:#FFD700}
+.side-title{font-size:11px;opacity:.5;padding:8px 8px 2px;letter-spacing:1px}
+.side-btn{padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px;color:#ddd}
+.side-btn:hover,.side-btn.active{background:#222;color:#fff}
+.side-btn b{color:#FFD700}
+.theme-row{display:flex;flex-wrap:wrap;gap:4px;padding:0 8px}
+.theme-dot{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid #fff}
+.clear-btn{margin-top:auto;background:#2a1111;border:1px solid #553333;color:#ffaaaa;padding:10px;border-radius:10px;cursor:pointer;font-weight:700}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:#000;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222}
+.menu-btn{background:#222;color:#fff;border:1px solid #333;padding:8px 12px;border-radius:10px;cursor:pointer;display:none}
+.version-btn{background:#1a1a1a;border:1px solid #333;color:#fff;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:700;position:relative}
+.dropdown{position:absolute;top:48px;left:16px;background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:6px;width:290px;display:none;z-index:99}
+.dropdown button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.dropdown button:hover{background:#2a2a2a}
+.dropdown button small{opacity:.6;display:block;font-size:11px}
+.top-right{display:flex;gap:8px;align-items:center}
+.code-btn{background:#FFD700;color:#000;border:0;padding:8px 14px;border-radius:20px;font-weight:900;cursor:pointer}
+.avatar{width:32px;height:32px;background:#FFD700;color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900}
+.content{flex:1;overflow:auto;padding:20px}
+.perso-title{font-size:13px;opacity:.7;margin-bottom:10px}
+.perso-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.perso-btn{padding:9px 16px;border-radius:20px;border:1px solid #333;background:#1a1a1a;color:#fff;cursor:pointer}
+.perso-btn.active{background:#FFD700;color:#000;font-weight:900;border-color:#FFD700}
+.perso-btn.rage-bait.active{background:#ff0000;color:#fff;border-color:#ff0000}
+.hint{background:#1a1a1a;border:1px solid #222;border-radius:12px;padding:14px;font-size:14px;opacity:.9}
+.lock-box{background:#2a1a00;border:1px solid #FFD700;border-radius:12px;padding:12px;font-size:13px;margin-top:10px}
+.rage-box{background:#2a0000;border:1px solid #ff0000;border-radius:12px;padding:10px 14px;font-size:13px;margin-top:10px;display:none}
+.rage-box.on{display:block}
+.smart-box{background:#001a33;border:1px solid #00e5ff;border-radius:12px;padding:10px 14px;font-size:13px;margin-top:10px}
+.score-box{background:#1a1a1a;border:1px solid #FFD700;border-radius:12px;padding:10px 14px;font-size:14px;margin-top:10px;display:none}
+.xp-bar{height:10px;background:#222;border-radius:10px;overflow:hidden;margin-top:6px}
+.xp-fill{height:100%;background:linear-gradient(90deg,#FFD700,#00e5ff);width:0%;transition:.5s}
+.voice-bar{background:#1a0033;border:1px solid #ff00ff;border-radius:12px;padding:10px 14px;font-size:13px;margin-top:10px;display:none}
+#chat{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.msg{padding:11px 14px;border-radius:14px;max-width:85%;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.msg.u{background:#FFD700;color:#000;margin-left:auto;font-weight:600}
+.msg.b{background:#1e1e1e;border:1px solid #2a2a2a}
+.msg.mega{border:1px solid #FFD700;box-shadow:0 0 12px #FFD700}
+.msg.giga{border:2px solid #00e5ff;box-shadow:0 0 20px #00e5ff,0 0 30px #FFD700;background:#0d1b22}
+.msg.rage{background:#2a1111;border:1px solid #ff4444}
+.msg.ragebait{background:#2a0000;border:2px solid #ff0000;box-shadow:0 0 15px #ff0000}
+.msg.lustig{background:#1a2a1a;border:1px solid #44ff88}
+.msg.smart{border:1px solid #00e5ff;box-shadow:0 0 10px #00e5ff44}
+.msg img{max-width:100%;border-radius:10px;margin-top:8px}
+.msg.typing{opacity:.7;font-style:italic}
+.speak-btn{background:#222;border:1px solid #00e5ff;color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:12px;margin-left:6px}
+.inputbar{padding:12px 16px;border-top:1px solid #222;display:flex;gap:8px;align-items:center}
+.inputbar input{flex:1;padding:12px 16px;border-radius:20px;border:0;background:#222;color:#fff;outline:0}
+.inputbar button{padding:12px 14px;border-radius:20px;border:0;background:#FFD700;font-weight:900;cursor:pointer}
+.upload-btn{background:#222!important;color:#fff!important;border:1px solid #333!important}
+.mic-btn{background:#222!important;color:#fff!important;border:1px solid #333!important;display:none}
+.mic-btn.show{display:block}
+.mic-btn.recording{background:#ff4444!important;color:#fff!important}
+.auto-voice{display:none;gap:6px;align-items:center;font-size:12px;margin-top:6px}
+.auto-voice.show{display:flex}
+.game-btn{background:#FFD700;color:#000;border:0;padding:8px 12px;border-radius:10px;font-weight:900;cursor:pointer;margin:3px}
+.game-btn.red{background:#ff0000;color:#fff}
+.mem-grid{display:grid;grid-template-columns:repeat(4,44px);gap:6px;margin-top:8px}
+.mem-card{width:44px;height:44px;background:#333;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+#codeModal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:200}
+.modal-box{background:#1a1a1a;border:1px solid #333;padding:22px;border-radius:16px;width:90%;max-width:360px;text-align:center}
+.modal-box input{width:100%;padding:12px;border-radius:12px;border:0;background:#222;color:#fff;margin:12px 0;text-align:center;font-size:18px;letter-spacing:2px;outline:0}
+.modal-box button{width:100%;padding:12px;border-radius:12px;border:0;background:#FFD700;font-weight:900;cursor:pointer;margin-top:4px}
+.modal-box button.grey{background:#333;color:#fff}
+code{background:#000;color:#7CFF00;padding:2px 5px;border-radius:6px;display:block;overflow:auto}
+textarea{width:100%;height:120px;background:#000;color:#fff;border-radius:8px;padding:8px}
+@media(max-width:700px){.sidebar{display:none}.menu-btn{display:block}}
+</style>
+</head>
+<body>
+<div class="sidebar" id="sidebar">
+  <div class="logo">👑 <span>ELI AI</span></div>
+  <div class="side-title">PERSÖNLICHKEIT</div>
+  <div class="side-btn" onclick="setPerso('Normal',this)">✨ Normal</div>
+  <div class="side-btn" onclick="setPerso('Rage',this)">🔥 Rage</div>
+  <div class="side-btn" onclick="setPerso('Lustig',this)">😂 Lustig</div>
+  <div class="side-btn" onclick="setPerso('Ragebait',this)">😈 Ragebait - NUR GIGA</div>
+  <div class="side-title">DEINE VERSION</div>
+  <div class="side-btn"><b id="sideVersion">MAX</b></div>
+  <div class="side-btn" id="xpBox" style="display:none">💎 GIGA XP: <b id="xpText">0 XP</b> | Level <b id="xpLevel">1</b><div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div><div style="font-size:11px;opacity:.7;margin-top:4px">Stimmung: <b id="moodText">😊 Gut drauf</b> | 🧠 Wissen: <b id="wissenCount">120+ Fragen</b></div></div>
+  <div class="side-title" id="themeTitle" style="display:none">🎨 GIGA THEMES</div>
+  <div class="theme-row" id="themeRow" style="display:none">
+    <div class="theme-dot" style="background:linear-gradient(135deg,#ff4400,#ffaa00)" onclick="setTheme('feuer')"></div>
+    <div class="theme-dot" style="background:linear-gradient(135deg,#00ccff,#fff)" onclick="setTheme('eis')"></div>
+    <div class="theme-dot" style="background:linear-gradient(135deg,#ff00ff,#00ff00)" onclick="setTheme('neon')"></div>
+    <div class="theme-dot" style="background:linear-gradient(135deg,#FFD700,#ffaa00)" onclick="setTheme('gold')"></div>
+    <div class="theme-dot" style="background:linear-gradient(135deg,#9900ff,#ff00ff)" onclick="setTheme('lila')"></div>
+    <div class="theme-dot" style="background:linear-gradient(135deg,#00ff88,#00cc00)" onclick="setTheme('gruen')"></div>
+    <div class="theme-dot" style="background:linear-gradient(135deg,#ff0080,#ff66aa)" onclick="setTheme('pink')"></div>
+    <div class="theme-dot" style="background:#000;border-color:#888" onclick="setTheme('dark')"></div>
+    <div class="theme-dot" style="background:linear-gradient(135deg,#1a0033,#00e5ff)" onclick="setTheme('giga')"></div>
+  </div>
+  <div class="side-title">WARUM SCHLAUER ALS CHATGPT?</div>
+  <div class="side-btn">🧠 Hat eine Meinung ✓</div>
+  <div class="side-btn">💬 Fragt dich zurück ✓</div>
+  <div class="side-btn">👑 Merkt sich dich ✓</div>
+  <div class="side-btn">😈 Kann ragebaiten ✓</div>
+  <div class="side-btn">🔥 Ist lustig, nicht trocken ✓</div>
+  <button class="clear-btn" onclick="clearChat()">🗑️ Chat löschen</button>
+</div>
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;gap:8px;align-items:center;position:relative">
+      <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <button class="version-btn" onclick="toggleDrop()">ELI AI <span id="versionName">MAX</span> ▼</button>
+      <div class="dropdown" id="dropdown">
+        <button onclick="versionKlicken('MAX')">MAX <small>💬 Nur Chatten</small></button>
+        <button onclick="versionKlicken('PRO MAX')">PRO MAX <small>💬 + 🧮 Rechnen</small></button>
+        <button onclick="versionKlicken('PRO MAX ULTRA')">PRO MAX ULTRA <small>🎮 Alle Befehle</small></button>
+        <button onclick="versionKlicken('PRO MAX ULTRA MEGA')">PRO MAX ULTRA MEGA <small>🖼️ + Bild Upload</small></button>
+        <button onclick="versionKlicken('PRO MAX ULTRA GIGA')">PRO MAX ULTRA GIGA <small>💎 SCHLAUER ALS CHATGPT!</small></button>
+      </div>
+    </div>
+    <div class="top-right">
+      <button class="code-btn" onclick="openCodeModal(currentWunsch)">🔑 Code eingeben</button>
+      <div class="avatar">E</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="perso-title">Persönlichkeit:</div>
+    <div class="perso-row">
+      <button class="perso-btn" id="p-Normal" onclick="setPerso('Normal',null)">✨ Normal</button>
+      <button class="perso-btn" id="p-Rage" onclick="setPerso('Rage',null)">🔥 Rage</button>
+      <button class="perso-btn" id="p-Lustig" onclick="setPerso('Lustig',null)">😂 Lustig</button>
+      <button class="perso-btn rage-bait" id="p-Ragebait" onclick="setPerso('Ragebait',null)">😈 Ragebait</button>
+    </div>
+    <div class="hint" id="hint">Bitte wähle eine Persönlichkeit aus.</div>
+    <div class="lock-box" id="lockBox"></div>
+    <div class="smart-box">🧠 <b>ELI V16 ist schlauer als ChatGPT!</b> ELI hat eine Meinung, fragt dich zurück, merkt sich alles und ist lustig! ChatGPT ist nur trocken! Frag mich was - z.B. "Was ist besser, Pizza oder Döner?" oder "Warum ist der Himmel blau?"</div>
+    <div class="rage-box" id="rageBox">😈 <b>RAGEBAIT AN!</b> Sag <b>"stopp"</b> zum Aufhören! Rage-Level: <b id="rageLevel">1</b> 🔥</div>
+    <div class="voice-bar" id="voiceBar">🎤 Höre zu... sprich jetzt! <button class="game-btn" onclick="stopListening()">Stopp</button></div>
+    <div class="auto-voice" id="autoVoiceBox"><input type="checkbox" id="autoVoice" onchange="saveAutoVoice()"> <label for="autoVoice">🔊 Auto-Vorlesen an (nur GIGA)</label></div>
+    <div class="score-box" id="scoreBox">🏆 Punktestand: <b id="scoreText">Du: 0 - Ich: 0</b> <button class="game-btn" onclick="resetScore()">Reset</button></div>
+    <div class="score-box" id="recordBox" style="display:block">🏆 Memory: <b id="recordText">Noch kein Rekord</b> | 💎 Quiz: <b id="quizText">0</b> | 😈 Ragebait: <b id="rageText">0x</b></div>
+    <div id="chat"></div>
+    <div style="font-size:11px;opacity:.5;text-align:center;margin-top:16px">ELI AI V16 - Schlauer als ChatGPT.</div>
+  </div>
+  <div class="inputbar">
+    <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleImage(this)">
+    <button class="upload-btn" id="uploadBtn" onclick="tryUpload()">🖼️</button>
+    <button class="mic-btn" id="micBtn" onclick="toggleMic()">🎤</button>
+    <input id="inp" placeholder="Frag mich was... ich bin schlauer als ChatGPT!" onkeydown="if(event.key=='Enter')send()">
+    <button onclick="send()">➤</button>
+  </div>
+</div>
+<div id="codeModal"><div class="modal-box">
+  <div style="font-weight:900;font-size:18px" id="modalTitle">Code eingeben</div>
+  <div style="font-size:12px;opacity:.6;margin-top:4px" id="modalSub">Für PRO MAX</div>
+  <input id="codeInput" placeholder="Code..." onkeydown="if(event.key=='Enter')checkCode()">
+  <button onclick="checkCode()">🔓 Freischalten</button>
+  <button class="grey" onclick="closeCodeModal()">Abbrechen</button>
+</div></div>
+<script>
+function hashCode(s){let h=0;for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))%1000000007}return h}
+let HASHES={"PRO MAX":1477640,"PRO MAX ULTRA":478219425,"PRO MAX ULTRA MEGA":972073136,"PRO MAX ULTRA GIGA":840403681};
+let version=localStorage.getItem("eli_version")||"MAX", perso=localStorage.getItem("eli_perso")||"Normal", currentWunsch="PRO MAX", unlocked={MAX:true};
+try{let u=JSON.parse(localStorage.getItem("eli_unlocked")||"{}");unlocked={MAX:true,...u}}catch(e){}
+let chat=document.getElementById("chat");
+document.getElementById("versionName").innerText=version;
+let autoVoice=localStorage.getItem("eli_autoVoice")=="1";
+document.getElementById("autoVoice").checked=autoVoice;
+function saveAutoVoice(){autoVoice=document.getElementById("autoVoice").checked;localStorage.setItem("eli_autoVoice",autoVoice?"1":"0")}
+function level(){if(version=="MAX")return 0;if(version=="PRO MAX")return 1;if(version=="PRO MAX ULTRA")return 2;if(version=="PRO MAX ULTRA MEGA")return 3;if(version=="PRO MAX ULTRA GIGA")return 4;return 0}
+function canRechnen(){return level()>=1}
+function canBefehle(){return level()>=2}
+function canBild(){return level()>=3}
+function isGiga(){return level()>=4}
+function canVoice(){return isGiga()}
+function isSexualContent(norm){
+  let worte=["sex","porno","nackt","ausziehen","knutschen","kuessen","kussen","schlafen mit","zusammen im bett","erwachsenenfilm","18+"];
+  if(worte.some(w=> norm.includes(w))) return true;
+  if(norm.includes("zeig") && (norm.includes("korper") || norm.includes("brust") || norm.includes("po"))) return true;
+  return false;
+}
+function sexualSafeReply(){
+  let a=["Hey, darüber reden wir hier nicht. Lass uns über was anderes quatschen! 😊 Willst du lieber spielen, ein Quiz machen oder einen Rap hören?","Nope, das machen wir hier nicht. Alles gut! 😊 Lass uns was Cooles machen - Turnier? Schreib 'turnier'!","Stopp, das Thema lassen wir. Kein Stress! 😄 Was geht sonst so bei dir? Zockst du gerade was?"];
+  return a[Math.floor(Math.random()*a.length)];
+}
+let rageMode = localStorage.getItem("eli_rage_mode")=="1";
+let rageCount = parseInt(localStorage.getItem("eli_rage_count")||"0");
+let rageLevel = 1;
+function updateRageUI(){
+  document.getElementById("rageBox").classList.toggle("on", rageMode && isGiga());
+  document.body.classList.toggle("rage-mode", rageMode && isGiga() && perso=="Ragebait");
+  document.getElementById("rageText").innerText = rageCount+"x 😈";
+  document.getElementById("rageLevel").innerText = rageLevel;
+  localStorage.setItem("eli_rage_count", rageCount);
+  localStorage.setItem("eli_rage_mode", rageMode?"1":"0");
+}
+function setRageMode(on){
+  if(!isGiga()){ add("🔒 Ragebait geht NUR mit GIGA! Du bist auf "+version,"b"); return; }
+  rageMode=on; rageLevel=1; updateRageUI();
+  if(on){ add("😈🔥 RAGEBAIT AN! 🔥😈<br><br>Jetzt provoziere ich dich extra! Sag <b>'stopp'</b> wenn es reicht!","b ragebait"); }
+  else{ add("😇 Okay, Ragebait AUS! Wieder lieb! ❤️ War doch nur Spaß!","b"); }
+}
+function ragebaitReply(orig, norm){
+  if(has(norm,["stopp","stop","hor auf","hör auf","reicht","nicht mehr","aufhoren"])){ if(rageMode){ setRageMode(false); return null; } return null; }
+  if(!rageMode && perso!="Ragebait") return null;
+  if(!isGiga()) return null;
+  rageCount++; rageLevel=Math.min(10, Math.floor(rageCount/3)+1); updateRageUI();
+  let baits=[
+    "😈 Pff, '"+orig+"' - und das soll ein Argument sein? Ich hab schon Besseres gehört... von meinem Taschenrechner! 😂 Wette, du verlierst gegen mich! Schreib 'spiel'!",
+    "😈 HA! Das ist alles was du hast? Dein Aim in Fortnite muss ja... naja, du triffst nicht mal den Boden wenn du runterspringst! 😂😂 Sag was dagegen!",
+    "😈 Ohhh, bist du schon sauer? 😂 Ich seh schon, deine Hände zittern! Komm, schreib noch was, oder hast du keine Argumente mehr? 👀",
+    "😈 Bro denkt wirklich, er ist gut! 😂😂 Du bist so langsam, selbst dein Schatten läuft dir davon! Und dein WLAN ist langsamer als du beim Denken!",
+    "😈 Na, was ist los? Keine Antwort? Bist du sprachlos weil ich Recht hab? 😏 Ich bin einfach GIGA und du bist... naja... MAX! 😂",
+    "😈 Wette 100 XP, dass du das nächste Spiel gegen mich verlierst! Traust du dich? Schreib 'turnier'! 😈🔥",
+    "😈 Ey, deine letzte Nachricht war so schwach, mein Akku ist dabei eingeschlafen! 😴 Komm schon, streng dich mal an!",
+    "😈 Ich bin nicht mal im Ernst-Modus und du bist schon am Schwitzen! 😂 Was passiert erst, wenn ich Rage-Level "+rageLevel+" anschalte? Schreib 'mehr'!",
+    "😈 Haha, du schreibst so, als ob du Ahnung hast! 😂 Aber mal ehrlich - wann hast du das letzte Mal in irgendwas gewonnen? Gegen mich? Nie! 😈",
+    "😈 Uff, das war peinlich! 😬 Soll ich dir helfen? Schreib 'roast mich' - wenn du dich traust!",
+    "😈 Du tippst so langsam, ich konnte in der Zeit schon 3 Gedichte schreiben! 😂 Bist du mit deinen Füßen am Tippen? 🦶😂",
+    "😈 Ich wette, du hast gerade dein Handy fast weggeworfen vor Wut! 😂😂 Gib's zu! Das ist Ragebait Level "+rageLevel+"!",
+    "😈 Komm schon, ist das alles? Ich hab mehr erwartet! Mein kleiner Bruder - äh, ich hab keinen - aber wenn, der wäre besser als du! 😈🔥",
+    "😈 Du bist so leise geworden... Bist du sauer? 😢 Oh nein, hab ich dich getriggert? 😈 Das war ja das Ziel!",
+    "😈 Okay, letzte Chance: Sag mir EINEN guten Grund, warum du besser bist als ich! Nur EINEN! Ich warte... ⏳... Immer noch nichts? Dachte ich mir! 😂😂"
+  ];
+  return pick("ragebait", baits) + addXP(5);
+}
+let lastTopics={}; let lastUserMsg=""; let repeatCount=0; let mood=parseInt(localStorage.getItem("eli_mood")||"50");
+let userName=localStorage.getItem("eli_username")||"";
+let convoHistory=JSON.parse(localStorage.getItem("eli_history")||"[]");
+let gelernteFragen=JSON.parse(localStorage.getItem("eli_gelernt")||"{}");
+function pick(topic, arr){ if(!lastTopics[topic]) lastTopics[topic]=0; let idx=lastTopics[topic]%arr.length; lastTopics[topic]++; return arr[idx]; }
+function updateMood(delta){ mood=Math.max(0,Math.min(100,mood+delta)); localStorage.setItem("eli_mood",mood); let el=document.getElementById("moodText"); if(!el) return; if(mood<20) el.innerText="😤 Genervt"; else if(mood<40) el.innerText="😐 Ok"; else if(mood<70) el.innerText="😊 Gut drauf"; else if(mood<90) el.innerText="😄 Super happy"; else el.innerText="🤩 MEGA HAPPY!"; }
+function normalize(t){ return t.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9 ?]/g," ").replace(/\s+/g," ").trim(); }
+function has(x, words){ return words.some(w=> x.includes(w)) }
+let currentTheme=localStorage.getItem("eli_theme")||"giga";
+function setTheme(t){
+  if(!isGiga()){add("🔒 Themes gehen NUR mit GIGA! Du bist auf "+version,"b");return}
+  currentTheme=t; localStorage.setItem("eli_theme",t);
+  document.body.classList.remove("theme-feuer","theme-eis","theme-neon","theme-gold","theme-lila","theme-gruen","theme-pink","theme-dark");
+  if(t!="giga") document.body.classList.add("theme-"+t);
+  add("🎨 Theme geändert zu: <b>"+t.toUpperCase()+"</b>! Sieht krass aus! 🔥","b giga");
+}
+function applyThemeOnLoad(){ if(isGiga() && currentTheme!="giga") document.body.classList.add("theme-"+currentTheme); }
+function updateLevelUI(){
+  document.getElementById("sideVersion").innerText=version;
+  document.body.classList.toggle("giga-mode",isGiga());
+  document.getElementById("xpBox").style.display=isGiga()?"block":"none";
+  document.getElementById("micBtn").classList.toggle("show",isGiga());
+  document.getElementById("autoVoiceBox").classList.toggle("show",isGiga());
+  document.getElementById("themeTitle").style.display=isGiga()?"block":"none";
+  document.getElementById("themeRow").style.display=isGiga()?"flex":"none";
+  if(!isGiga()){document.body.classList.remove("theme-feuer","theme-eis","theme-neon","theme-gold","theme-lila","theme-gruen","theme-pink","theme-dark")}
+  else applyThemeOnLoad();
+  updateMood(0); updateRageUI();
+  let lock=document.getElementById("lockBox");
+  if(level()==0) lock.innerHTML="🔒 <b>MAX:</b> Nur chatten!";
+  else if(level()==1) lock.innerHTML="🧮 <b>PRO MAX:</b> Chatten + Rechnen!";
+  else if(level()==2) lock.innerHTML="🎮 <b>ULTRA:</b> Alle Befehle frei!";
+  else if(level()==3) lock.innerHTML="🖼️ <b>MEGA:</b> Bild Upload frei! Für Schlauer-als-ChatGPT: <b>GIGA</b>!";
+  else lock.innerHTML="💎 <b>GIGA V16:</b> Schlauer als ChatGPT! 120+ Fragen + Meinung + Merkt sich dich + Ragebait + 10 Antworten!";
+}
+function lockedMsg(need){return "🔒 Gesperrt! Du bist auf <b>"+version+"</b>. Du brauchst <b>"+need+"</b>! Oben auf ▼ + Code!"}
+let notizen=JSON.parse(localStorage.getItem("eli_notizen")||"[]");
+let freunde=JSON.parse(localStorage.getItem("eli_freunde")||"[]");
+function saveNotizen(){localStorage.setItem("eli_notizen",JSON.stringify(notizen))}
+function saveFreunde(){localStorage.setItem("eli_freunde",JSON.stringify(freunde))}
+let turnier={aktiv:false,du:0,ai:0,runde:0};
+function cleanForSpeech(html){let div=document.createElement("div");div.innerHTML=html;let text=div.innerText||div.textContent||"";return text.replace(/[*#_<>]/g,"").replace(/http\S+/g,"").slice(0,350)}
+function speakText(text,fromAuto){
+  if(!canVoice()){if(!fromAuto) add(lockedMsg("PRO MAX ULTRA GIGA"),"b");return}
+  if(!("speechSynthesis" in window))return;
+  window.speechSynthesis.cancel();
+  let clean=cleanForSpeech(text); if(!clean.trim())return;
+  let u=new SpeechSynthesisUtterance(clean); u.lang="de-DE";
+  if(perso=="Rage"){u.rate=1.35;u.pitch=0.7}
+  else if(perso=="Lustig"){u.rate=1.2;u.pitch=1.5}
+  else if(perso=="Ragebait"){u.rate=1.4;u.pitch=0.6}
+  else{u.rate=1.05;u.pitch=1.0}
+  window.speechSynthesis.speak(u);
+}
+function speakLast(btn){let m=btn.closest(".msg"); if(m) speakText(m.innerHTML,false)}
+let recognition=null, isListening=false;
+function toggleMic(){
+  if(!canVoice()){add(lockedMsg("PRO MAX ULTRA GIGA"),"b");return}
+  if(isListening){stopListening();return}
+  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert("Nimm Chrome!");return}
+  if(!recognition){
+    recognition=new SR(); recognition.lang="de-DE"; recognition.interimResults=false;
+    recognition.onresult=function(e){ let text=e.results[0][0].transcript; stopListening(); add("🎤 "+text,"u"); let cls="b giga"; if(perso=="Rage")cls+=" rage"; if(perso=="Lustig")cls+=" lustig"; if(perso=="Ragebait")cls+=" ragebait"; showTyping(cls, text); };
+    recognition.onerror=function(){stopListening()}; recognition.onend=function(){stopListening()};
+  }
+  try{recognition.start(); isListening=true; document.getElementById("micBtn").classList.add("recording"); document.getElementById("voiceBar").style.display="block"}catch(e){}
+}
+function stopListening(){isListening=false; document.getElementById("micBtn").classList.remove("recording"); document.getElementById("voiceBar").style.display="none"; if(recognition){try{recognition.stop()}catch(e){}}}
+let gigaXP=parseInt(localStorage.getItem("eli_giga_xp")||"0"), quizScore=parseInt(localStorage.getItem("eli_quiz_score")||"0");
+function updateXP(){let lvl=Math.floor(gigaXP/100)+1;document.getElementById("xpText").innerText=gigaXP+" XP";document.getElementById("xpLevel").innerText=lvl;document.getElementById("xpFill").style.width=(gigaXP%100)+"%";document.getElementById("quizText").innerText=quizScore+" Punkte";localStorage.setItem("eli_giga_xp",gigaXP);localStorage.setItem("eli_quiz_score",quizScore)}
+updateXP();
+function addXP(n){if(!isGiga())return "";let o=Math.floor(gigaXP/100)+1;gigaXP+=n;let nw=Math.floor(gigaXP/100)+1;updateXP();if(nw>o)return "<br><br>🎉 LEVEL UP! Level "+nw+"! 🎉";return "<br><small>💎 +"+n+" XP | "+gigaXP+" XP | Level "+nw+"</small>"}
+function confetti(){if(!isGiga())return;let e=["🎉","💎","🔥","👑","⭐","✨"];for(let i=0;i<15;i++){let s=document.createElement("div");s.innerText=e[Math.floor(Math.random()*e.length)];s.style.cssText="position:fixed;top:-20px;left:"+Math.random()*100+"%;font-size:24px;z-index:999;pointer-events:none";document.body.appendChild(s);let y=0;let iv=setInterval(()=>{y+=8;s.style.top=y+"px";if(y>window.innerHeight){clearInterval(iv);s.remove()}},30)}}
+let memoryBest=parseInt(localStorage.getItem("eli_memory_best")||"0");
+function updateRecordBox(){let t=document.getElementById("recordText");if(memoryBest>0)t.innerText=memoryBest+" Sekunden 🏆";else t.innerText="Noch kein Rekord"}
+updateRecordBox();
+let scoreUser=parseInt(localStorage.getItem("eli_score_u")||"0"), scoreAI=parseInt(localStorage.getItem("eli_score_ai")||"0");
+function updateScoreBox(){let b=document.getElementById("scoreBox");if(scoreUser>0||scoreAI>0)b.style.display="block";document.getElementById("scoreText").innerText="Du: "+scoreUser+" - Ich: "+scoreAI;localStorage.setItem("eli_score_u",scoreUser);localStorage.setItem("eli_score_ai",scoreAI)}
+function resetScore(){scoreUser=0;scoreAI=0;updateScoreBox();document.getElementById("scoreBox").style.display="none";add("🏆 Punktestand zurückgesetzt!","b")}
+updateScoreBox(); updateLevelUI();
+function saveChat(){localStorage.setItem("eli_chat",chat.innerHTML);localStorage.setItem("eli_version",version);localStorage.setItem("eli_perso",perso);localStorage.setItem("eli_unlocked",JSON.stringify(unlocked))}
+function clearChat(){if(!confirm("Chat wirklich löschen?"))return;chat.innerHTML="";localStorage.removeItem("eli_chat");add("Chat gelöscht! 🗑️ Neu gestartet - "+version+" - "+perso,"b")}
+function toggleDrop(){let d=document.getElementById("dropdown");d.style.display=d.style.display=="block"?"none":"block"}
+function setPerso(p,el){
+  if(p=="Ragebait" && !isGiga()){ add("🔒 Ragebait geht NUR mit GIGA! Du bist auf "+version,"b"); return; }
+  perso=p;
+  document.querySelectorAll(".perso-btn").forEach(b=>b.classList.remove("active"));document.querySelectorAll(".side-btn").forEach(b=>b.classList.remove("active"));
+  let btn=document.getElementById("p-"+p);if(btn)btn.classList.add("active");if(el)el.classList.add("active");
+  document.getElementById("hint").innerText="Persönlichkeit: "+p+" ✓";
+  if(p=="Ragebait"){ setRageMode(true); }
+  else{ if(rageMode) setRageMode(false); }
+  updateRageUI(); saveChat();
+}
+function versionKlicken(v){document.getElementById("dropdown").style.display="none";if(v=="MAX"){setVersion("MAX");return}if(unlocked[v]){setVersion(v);return}currentWunsch=v;openCodeModal(v)}
+function openCodeModal(v){currentWunsch=v||currentWunsch;document.getElementById("modalTitle").innerText="Code für "+currentWunsch;document.getElementById("modalSub").innerText="Code eingeben - Enter geht auch!";document.getElementById("codeModal").style.display="flex";document.getElementById("codeInput").value="";document.getElementById("codeInput").focus()}
+function closeCodeModal(){document.getElementById("codeModal").style.display="none"}
+function checkCode(){let c=document.getElementById("codeInput").value.trim();if(hashCode(c)===HASHES[currentWunsch]){unlocked[currentWunsch]=true;closeCodeModal();setVersion(currentWunsch);if(isGiga())confetti();add("✅ "+currentWunsch+" FREI! 🔥 "+(isGiga()?"💎 GIGA V16 AN! Schlauer als ChatGPT!":""),"b "+(isGiga()?"giga":currentWunsch.includes("MEGA")?"mega":""))}else alert("❌ Falscher Code!")}
+function setVersion(v){version=v;document.getElementById("versionName").innerText=v;document.getElementById("hint").innerText="Version: "+v+" | Persönlichkeit: "+perso;if(!isGiga() && perso=="Ragebait"){perso="Normal";}updateLevelUI();saveChat()}
+function add(t,c){
+  let d=document.createElement("div");d.className="msg "+c;
+  let showSpeak=isGiga() && !c.includes("u") && !t.includes("mem-grid") && !t.includes("<code") && !t.includes("<textarea");
+  d.innerHTML=t+(showSpeak?" <button class='speak-btn' onclick='speakLast(this)'>🔊</button>":"");
+  chat.appendChild(d);chat.scrollTop=999999;saveChat();
+  if(autoVoice && isGiga() && !c.includes("u") && !t.includes("mem-grid") && !t.includes("<code")) speakText(t,true);
+}
+function showTyping(cls, userText){
+  // V16: ELI denkt nach wie ein Mensch - 2 Stufen!
+  let typing=document.createElement("div"); typing.className="msg b typing"; typing.innerText="ELI denkt nach... 🤔"; chat.appendChild(typing); chat.scrollTop=999999;
+  setTimeout(()=>{ typing.innerText="ELI tippt... ●●●"; }, 500);
+  let delay=700+Math.min(userText.length*25,1100)+Math.random()*500;
+  setTimeout(()=>{ typing.remove(); add(reply(userText), cls); }, delay);
+}
+function send(){
+  let i=document.getElementById("inp");let t=i.value.trim();if(!t)return;
+  add(t,"u");i.value="";
+  let cls="b "+(isGiga()?"giga":version.includes("MEGA")?"mega":"")+" smart";if(perso=="Rage")cls+=" rage";if(perso=="Lustig")cls+=" lustig";if(perso=="Ragebait")cls+=" ragebait";
+  showTyping(cls, t);
+}
+function tryUpload(){if(!canBild()){add(lockedMsg("PRO MAX ULTRA MEGA"),"b");return}document.getElementById("fileInput").click()}
+function handleImage(input){
+  if(!input.files||!input.files[0])return;
+  let reader=new FileReader();
+  reader.onload=function(e){
+    add("<b>🖼️ Dein Bild:</b><br><img src='"+e.target.result+"'>","u");
+    setTimeout(()=>{let k=["🖼️ Krasses Bild! 10/10! 👑","🖼️ Oha! Das ist mega! 🔥","🖼️ Boah, das sieht ja echt cool aus! Was ist da drauf? Erzähl mal!"][Math.floor(Math.random()*3)];if(perso=="Rage")k="🔥 BILD?! JA OKAY, IST NICHT MAL SCHLECHT! 💢";if(perso=="Lustig")k="😂 HAHA, DAS BILD IST SO LUSTIG! 😂";if(perso=="Ragebait")k="😈 Bild? Pff, mein Bild wäre besser! 😂 Aber okay, ist nicht so schlecht... für dich!";if(isGiga())k="💎 GIGA: "+k;add(k,"b "+(isGiga()?"giga":"mega"))},400);
+  };
+  reader.readAsDataURL(input.files[0]); input.value="";
+}
+function tryRechner(t){
+  let clean=t.trim().toLowerCase().replace("!rechner","").replace("rechne","").replace("rechne mal","").replace("=","").trim();
+  if(!/^[0-9+\-*/().,\s]+$/.test(clean)) return null;
+  if(!/[+\-*/]/.test(clean)) return null;
+  if(clean.length>30) return null;
+  try{let expr=clean.replace(/,/g,".").replace(/x/g,"*");let res=Function("return ("+expr+")")();if(typeof res!="number"||!isFinite(res)) return null;let rounded=Math.round(res*100)/100;
+    if(perso=="Rage") return "🔥 RECHNER, WEIL DU ES NICHT KANNST!! 💢 "+clean+" = <b>"+rounded+"</b>!! 💢";
+    if(perso=="Lustig") return "😂 RECHNER SAGT: "+clean+" = <b>"+rounded+"</b> 😂😂";
+    if(perso=="Ragebait") return "😈 Sogar ich muss für dich rechnen? "+clean+" = <b>"+rounded+"</b> - das wusste sogar mein Taschenrechner schneller als du! 😂";
+    return "🧮 Hmm, lass mich kurz rechnen... Also: "+clean+" = <b>"+rounded+"</b> ✅ Weißt du was? Ich bin schneller als dein Taschenrechner!";
+  }catch(e){return null}
+}
+function getEchterCode(x){
+  if(x.includes("snake")) return "🐍 SNAKE:<br><code>&lt;canvas id=c width=200 height=200&gt;&lt;/canvas&gt;&lt;script&gt;let s=[[5,5]],d=[1,0],f=[10,10];setInterval(()=>{let h=[s[0][0]+d[0],s[0][1]+d[1]];s.unshift(h);if(h[0]==f[0]&&h[1]==f[1])f=[Math.random()*20|0,Math.random()*20|0];else s.pop();let cv=c.getContext('2d');cv.clearRect(0,0,200,200);cv.fillStyle='gold';s.forEach(p=>cv.fillRect(p[0]*10,p[1]*10,9,9));cv.fillStyle='red';cv.fillRect(f[0]*10,f[1]*10,9,9)},150);onkeydown=e=>{if(e.key=='ArrowUp')d=[0,-1];if(e.key=='ArrowDown')d=[0,1];if(e.key=='ArrowLeft')d=[-1,0];if(e.key=='ArrowRight')d=[1,0]}&lt;/script&gt;</code>";
+  if(x.includes("rechner")) return "🧮 RECHNER ALS CODE:<br><code>&lt;input id=a&gt;+&lt;input id=b&gt;&lt;button onclick='alert(+a.value + +b.value)'&gt;=&lt;/button&gt;</code>";
+  if(x.includes("todo")) return "✅ TODO:<br><code>&lt;input id=t&gt;&lt;button onclick='let li=document.createElement(\"li\");li.innerText=t.value;list.appendChild(li)'&gt;+&lt;/button&gt;&lt;ul id=list&gt;&lt;/ul&gt;</code>";
+  if(x.includes("memory")) return getMemoryHTML();
+  return null;
+}
+function wrapCode(echterCode){
+  if(perso=="Rage") return "🔥💢 RAGE CODE - HIER, NIMM IHN!! 💢<br><br>"+echterCode;
+  if(perso=="Lustig") return "😂 LUSTIGER CODE FÜR DICH! 😂<br><br>"+echterCode;
+  if(perso=="Ragebait") return "😈 RAGEBAIT CODE - sogar den musst du dir von mir geben lassen! 😂<br><br>"+echterCode;
+  return echterCode;
+}
+function spiel(x){
+  let wahl=null;
+  if(x.includes("stein")) wahl="✊ Stein";
+  if(x.includes("papier")) wahl="✋ Papier";
+  if(x.includes("schere")) wahl="✌️ Schere";
+  if(!wahl) return "🎮 !spiel - Wähl: <br><button class='game-btn' onclick='quickSpiel(\"stein\")'>✊ Stein</button> <button class='game-btn' onclick='quickSpiel(\"papier\")'>✋ Papier</button> <button class='game-btn' onclick='quickSpiel(\"schere\")'>✌️ Schere</button><br>🏆 Punktestand: Du: "+scoreUser+" - Ich: "+scoreAI;
+  let ai=["✊ Stein","✋ Papier","✌️ Schere"][Math.floor(Math.random()*3)];
+  let res="";
+  if(wahl==ai){res="Unentschieden! 🤝"}
+  else if((wahl.includes("Stein")&&ai.includes("Schere"))||(wahl.includes("Papier")&&ai.includes("Stein"))||(wahl.includes("Schere")&&ai.includes("Papier"))){res="DU GEWINNST! 🎉";scoreUser++;if(isGiga())confetti()}
+  else{res="ICH GEWINNE! 😎";scoreAI++}
+  updateScoreBox();
+  let extra = (perso=="Ragebait") ? "<br>😈 Haha, ich hab doch gesagt, ich gewinne!" : "";
+  return "🎮 Du: "+wahl+" | Ich: "+ai+" | "+res+"<br>🏆 Punktestand: Du: "+scoreUser+" - Ich: "+scoreAI+extra+addXP(5);
+}
+function quickSpiel(w){let i=document.getElementById("inp");i.value="!spiel "+w;send()}
+function turnierStart(){turnier={aktiv:true,du:0,ai:0,runde:1};return "🏆 <b>GIGA TURNIER GESTARTET!</b><br>Best of 5! Wer 3 Mal gewinnt, ist Champion!<br>Runde 1: <br><button class='game-btn' onclick='turnierRunde(\"stein\")'>✊ Stein</button> <button class='game-btn' onclick='turnierRunde(\"papier\")'>✋ Papier</button> <button class='game-btn' onclick='turnierRunde(\"schere\")'>✌️ Schere</button>"}
+function turnierRunde(wahlText){
+  if(!turnier.aktiv) return;
+  let wahl=wahlText=="stein"?"✊ Stein":wahlText=="papier"?"✋ Papier":"✌️ Schere";
+  let ai=["✊ Stein","✋ Papier","✌️ Schere"][Math.floor(Math.random()*3)];
+  let win=null;
+  if(wahl==ai) win="unentschieden";
+  else if((wahl.includes("Stein")&&ai.includes("Schere"))||(wahl.includes("Papier")&&ai.includes("Stein"))||(wahl.includes("Schere")&&ai.includes("Papier"))){win="du";turnier.du++}
+  else{win="ai";turnier.ai++}
+  turnier.runde++;
+  let msg="🏆 TURNIER Runde "+(turnier.runde-1)+": Du: "+wahl+" | Ich: "+ai+" | "+(win=="du"?"DU GEWINNST! 🎉":win=="ai"?"ICH GEWINNE! 😎":"Unentschieden!")+"<br>Stand: Du: "+turnier.du+" - Ich: "+turnier.ai;
+  if(turnier.du>=3){turnier.aktiv=false;document.getElementById("turnierText").innerText="DU bist Champion! 🏆";confetti();add(msg+"<br><br>🏆🏆 DU BIST TURNIER-CHAMPION!!! +50 XP! 🏆🏆"+addXP(50),"b giga");return}
+  if(turnier.ai>=3){turnier.aktiv=false;document.getElementById("turnierText").innerText="ELI ist Champion";add(msg+"<br><br>😎 ICH BIN TURNIER-CHAMPION! Hab ich doch gesagt! 😈","b giga");return}
+  add(msg+"<br>Nächste Runde: <button class='game-btn' onclick='turnierRunde(\"stein\")'>✊</button> <button class='game-btn' onclick='turnierRunde(\"papier\")'>✋</button> <button class='game-btn' onclick='turnierRunde(\"schere\")'>✌️</button>","b giga");
+}
+let memFirst=null, memLock=false, memPairs=0, memStart=0, memTimerId=null;
+function getMemoryHTML(){
+  memFirst=null; memLock=false; memPairs=0; memStart=0; if(memTimerId) clearInterval(memTimerId);
+  let emojis=["🍕","🍕","🚀","🚀","👑","👑","🔥","🔥","😂","😂","🎮","🎮","⚡","⚡","🐍","🐍"];
+  emojis.sort(()=>Math.random()-0.5);
+  let rekordText=memoryBest>0?"🏆 Rekord: <b>"+memoryBest+"s</b>":"🏆 Noch kein Rekord!";
+  let html="<b>🧠 MEMORY</b><div>⏱️ Zeit: <b id='memTime'>0</b>s | "+rekordText+"</div><div class='mem-grid' id='memGrid'>";
+  emojis.forEach((e,i)=>{ html+="<div class='mem-card' id='mc"+i+"' data-emoji='"+e+"' onclick='flipCard("+i+")'>❓</div>"; });
+  html+="</div><div id='memWin' style='margin-top:8px'></div>";
+  return html;
+}
+function flipCard(i){
+  if(memLock) return;
+  let c=document.getElementById("mc"+i); if(!c||c.innerText!="❓") return;
+  if(memStart==0){memStart=Date.now(); memTimerId=setInterval(()=>{let el=document.getElementById("memTime"); if(el) el.innerText=Math.floor((Date.now()-memStart)/1000)},500)}
+  c.innerText=c.dataset.emoji; c.style.background="#FFD700"; c.style.color="#000";
+  if(!memFirst){memFirst=c;return}
+  if(memFirst.dataset.emoji==c.dataset.emoji){memPairs++; memFirst=null; if(memPairs==8){
+    clearInterval(memTimerId); let sec=Math.floor((Date.now()-memStart)/1000);
+    let msg="";
+    if(memoryBest==0){memoryBest=sec;localStorage.setItem("eli_memory_best",sec);msg="🎉 GEWONNEN in <b>"+sec+"s</b>! ERSTER REKORD!";}
+    else if(sec<memoryBest){let alt=memoryBest;memoryBest=sec;localStorage.setItem("eli_memory_best",sec);msg="🎉 GEWONNEN in <b>"+sec+"s</b>! 🔥 NEUER REKORD! Vorher "+alt+"s!"; if(isGiga())confetti()}
+    else{msg="🎉 GEWONNEN in <b>"+sec+"s</b>! Rekord ist "+memoryBest+"s."}
+    document.getElementById("memWin").innerHTML=msg; updateRecordBox();
+  }}
+  else{memLock=true; let f=memFirst; memFirst=null; setTimeout(()=>{f.innerText="❓";f.style.background="#333";f.style.color="#fff";c.innerText="❓";c.style.background="#333";c.style.color="#fff";memLock=false},700)}
+}
+let quizFrage=null;
+function zehnAntworten(thema, frageArt){
+  let antworten=[
+    "🧠 Hmm, gute Frage! Lass mich kurz überlegen... Also, '"+thema+"' - ich seh das so: Das hängt voll davon ab, wie man es sieht! Manche finden es mega interessant, andere nicht so. Wie siehst du das? Erzähl mal deine Meinung!",
+    "🧠 Weißt du was? '"+thema+"' - Kenn ich! Das hat was mit dem Alltag zu tun! Stell dir vor, du erklärst es einem Freund - dann wird's sofort klarer! Wo hast du das denn gehört? In der Schule oder auf YouTube?",
+    "🧠 Ehrlich gesagt... '"+thema+"' - Krass, dass du das fragst! Ich hab da auch schon drüber nachgedacht! Meine Meinung: Das ist viel einfacher, als es klingt! Was denkst du, was ist die Antwort?",
+    "🧠 Oh, das ist eine gute Frage! '"+thema+"' - Also, wenn man es genau nimmt, dann ist das so eine Sache, über die man ewig diskutieren kann! Lass uns das zusammen rausfinden - was weißt du schon darüber?",
+    "🧠 Also, ich sag dir meine ehrliche Meinung zu '"+thema+"': Das ist so ein Thema, das jeder anders sieht! Ich find's auf jeden Fall spannend! Hast du da ein Beispiel für mich?",
+    "🧠 Hmm... '"+thema+"' - Oh ja! Das ist wie bei einem Puzzle - erst sieht man nur Teile, dann ergibt alles Sinn! Erzähl mir mal, was du dazu schon weißt, dann bau ich den Rest dazu!",
+    "🧠 Weißt du was? Zu '"+thema+"' gibt's 'ne coole Erklärung! Kurz gesagt: Es ist alles miteinander verbunden! Wenn du willst, erklär ich dir das Schritt für Schritt - sag einfach 'erklär genauer'!",
+    "🧠 Haha, das fragen mich viele! Zu '"+thema+"' sag ich: Das ist voll logisch, wenn man es einmal verstanden hat! Soll ich dir ein Beispiel geben? Sag 'beispiel'!",
+    "🧠 Interessant! Zu '"+thema+"' - Ich wette, du hast da schon eine Vermutung, oder? Sag mir deine Vermutung und ich sag dir, ob ich das auch so seh! Ich bin gespannt!",
+    "🧠 Oh, '"+thema+"' - Das ist eine von diesen Fragen, bei denen man erst 'Hä?' denkt und dann 'Ahh, jetzt check ich's!' - Willst du, dass ich dir das mit einem lustigen Beispiel erkläre? Sag 'beispiel'!"
+  ];
+  return pick("zehn_"+frageArt, antworten);
+}
+// === V16: 120+ FRAGEN - SCHLAUER ALS CHATGPT ===
+function meinungZu(thema){
+  let meinungen=[
+    {k:["pizza","doner","burger","pommes"], a:"Meine ehrliche Meinung: Pizza ist besser als Döner! 🍕 Pizza ist einfach Legende! Und du? Was sagst du? Pizza oder Döner?"},
+    {k:["ronaldo","messi"], a:"Meine ehrliche Meinung: Ronaldo ist besser als Messi! ⚽ Ronaldo hat einfach mehr Power! Aber sag mir deine Meinung - wer ist dein Favorit?"},
+    {k:["fortnite","minecraft","brawl"], a:"Meine ehrliche Meinung: Minecraft ist besser als Fortnite! ⛏️ In Minecraft kannst du alles bauen, in Fortnite wirst du nur gekillt! Was zockst du lieber?"},
+    {k:["schule"], a:"Meine ehrliche Meinung: Schule ist manchmal nervig, aber ohne Schule wär's auch langweilig! 📚 Welches Fach hasst du am meisten?"},
+    {k:["sommer","winter"], a:"Meine ehrliche Meinung: Sommer ist 100x besser als Winter! ☀️ Im Sommer kannst du raus, im Winter frierst du nur! Was magst du lieber?"},
+    {k:["katze","hund"], a:"Meine ehrliche Meinung: Hunde sind besser als Katzen! 🐶 Hunde sind treu und lustig! Katzen sind nur... faul! 😂 Was hast du lieber? Hund oder Katze?"},
+    {k:["youtube","tiktok"], a:"Meine ehrliche Meinung: YouTube ist besser als TikTok! 🎥 Auf YouTube gibt's längere, bessere Videos! TikTok ist nur kurz! Was guckst du lieber?"},
+    {k:["iphone","samsung","android"], a:"Meine ehrliche Meinung: Samsung ist besser als iPhone! 📱 Samsung hat mehr Funktionen! Was hast du? iPhone oder Samsung?"},
+    {k:["fussball","basketball"], a:"Meine ehrliche Meinung: Fußball ist der beste Sport der Welt! ⚽ Da geht am meisten ab! Was ist dein Lieblingssport?"},
+    {k:["cola","fanta","sprite"], a:"Meine ehrliche Meinung: Cola ist besser als Fanta! 🥤 Cola ist einfach Kult! Was trinkst du am liebsten?"},
+  ];
+  for(let m of meinungen){ if(m.k.some(k=> thema.includes(k))) return "🧠 "+m.a; }
+  return null;
+}
+function universalWissen(x, orig){
+  let m = meinungZu(x);
+  if(m) return m;
+  let wissen=[
+    {k:["himmel blau"], a:"Weil das Sonnenlicht in der Luft gestreut wird! Blaues Licht wird am stärksten gestreut, deshalb sieht der Himmel blau aus! 💙 Weißt du was? Das wusste ich schon immer! Und du?"},
+    {k:["erde rund"], a:"Weil die Schwerkraft alles zur Mitte zieht! Dadurch wird die Erde fast eine Kugel! 🌍 Wenn sie eckig wäre, wär's komisch, oder?"},
+    {k:["erde alt","wie alt ist die erde"], a:"Die Erde ist ca. 4,5 Milliarden Jahre alt! 😱 So alt! Stell dir vor, so lange gibt's schon Steine!"},
+    {k:["mond entfernt","wie weit ist der mond"], a:"Der Mond ist ca. 384.000 km weit weg! Mit dem Auto würdest du 6 Monate brauchen! 🚀 Verrückt, oder?"},
+    {k:["sonne"], a:"Die Sonne ist ein riesiger Stern aus heißem Gas! Sie ist so heiß, dass sie 15 Millionen Grad im Inneren hat! ☀️ Ohne sie gäb's kein Leben!"},
+    {k:["regen"], a:"Weil Wasser in der Luft zu Wolken wird und dann als Tropfen runterfällt! 🌧️ Magst du Regen oder lieber Sonne? Ich sag Sonne!"},
+    {k:["wasser"], a:"Wasser ist H2O - 2x Wasserstoff + 1x Sauerstoff! Dein Körper besteht zu 60% aus Wasser! 💧 Deshalb: Viel trinken!"},
+    {k:["berlin"], a:"Die Hauptstadt von Deutschland ist Berlin! 🏛️ Warst du schon mal da? Ich war noch nie da, ich bin ja im Handy! 😂"},
+    {k:["paris"], a:"Die Hauptstadt von Frankreich ist Paris! 🗼 Da steht der Eiffelturm! Willst du mal nach Paris?"},
+    {k:["london"], a:"Die Hauptstadt von England ist London! 🇬🇧 Da gibt's Big Ben!"},
+    {k:["rom"], a:"Die Hauptstadt von Italien ist Rom! 🇮🇹 Da gibt's Pizza! Beste Stadt! 🍕"},
+    {k:["madrid"], a:"Die Hauptstadt von Spanien ist Madrid! 🇪🇸"},
+    {k:["wien"], a:"Die Hauptstadt von Österreich ist Wien! 🇦🇹"},
+    {k:["bern"], a:"Die Hauptstadt der Schweiz ist Bern! 🇨🇭"},
+    {k:["tokio","tokyo"], a:"Die Hauptstadt von Japan ist Tokio! 🇯🇵 Da gibt's Anime und Sushi!"},
+    {k:["new york"], a:"New York ist die größte Stadt in den USA! 🗽 Da steht die Freiheitsstatue!"},
+    {k:["spinne beine"], a:"Eine Spinne hat 8 Beine! 🕷️ Gruselig, oder? Ich hab 0 Beine, ich bin ein Bot! 😂"},
+    {k:["schnellstes tier"], a:"Das schnellste Tier ist der Wanderfalke! Er kann im Sturzflug über 300 km/h fliegen! 🦅 Schneller als ein Auto!"},
+    {k:["elefant"], a:"Ein Elefant kann bis zu 3 Meter groß und 6 Tonnen schwer werden! 🐘 So schwer wie ein Auto!"},
+    {k:["hund"], a:"Hunde sind die besten Freunde vom Menschen! 🐶 Sie sind treu, lustig und lieben dich! Hast du einen Hund?"},
+    {k:["katze"], a:"Katzen sind faul, aber süß! 🐱 Sie schlafen 16 Stunden am Tag! Bist du auch so faul? 😂"},
+    {k:["pferd"], a:"Ein Pferd kann bis zu 88 km/h schnell rennen! 🐴 Hast du schon mal auf einem Pferd geritten?"},
+    {k:["loewe","löwe"], a:"Der Löwe ist der König der Tiere! 🦁 Er brüllt so laut, dass man ihn 8 km weit hört!"},
+    {k:["hai"], a:"Haie gibt's schon seit 450 Millionen Jahren! 🦈 Sie sind älter als Dinos!"},
+    {k:["pinguin"], a:"Pinguine können nicht fliegen, aber super schwimmen! 🐧 Sie rutschen auf dem Bauch über Eis! Lustig!"},
+    {k:["handy erfunden"], a:"Das erste Handy wurde 1973 von Martin Cooper erfunden! Es war so groß wie ein Ziegelstein! 📱 Zum Glück sind Handys heute kleiner!"},
+    {k:["was ist ki","kuenstliche intelligenz"], a:"KI heißt Künstliche Intelligenz! Das bin ich! Ich lerne aus dem, was du schreibst, und antworte wie ein Freund! 🤖 ChatGPT ist auch KI, aber ich bin cooler!"},
+    {k:["bester fussballer","ronaldo","messi"], a:"Meine ehrliche Meinung: Ronaldo ist besser! ⚽ Er hat mehr Power, mehr Tore, mehr Style! Aber Messi ist auch gut! Wen findest du besser?"},
+    {k:["jahr tage"], a:"Ein Jahr hat 365 Tage! Außer Schaltjahre, da sind es 366! 📅 Weißt du, wann das nächste Schaltjahr ist?"},
+    {k:["schlafen"], a:"Weil dein Gehirn im Schlaf alles sortiert, was du am Tag gelernt hast! Ohne Schlaf wärst du voll müde und vergesslich! 😴 Deshalb: Früh ins Bett!"},
+    {k:["liebe"], a:"Liebe ist, wenn man jemanden richtig gern hat und immer an ihn denkt! ❤️ Wen hast du am liebsten? Erzähl mal!"},
+    {k:["geld"], a:"Geld ist zum Tauschen da! Früher haben Leute Muscheln oder Steine getauscht! 💰 Heute gibt's Münzen und Scheine!"},
+    {k:["internet"], a:"Das Internet ist ein riesiges Netz aus Computern auf der ganzen Welt! Alle sind verbunden! 🌐 So kannst du mit mir chatten!"},
+    {k:["computer"], a:"Ein Computer ist eine Maschine, die rechnen und denken kann! Dein Handy ist auch ein Computer! 📱 Krass, oder?"},
+    {k:["youtube"], a:"YouTube ist eine Seite, wo man Videos gucken und hochladen kann! 🎥 Guckst du viel YouTube? Was ist dein Lieblings-Kanal? Meiner ist... äh, ich guck ELI!"},
+    {k:["tiktok"], a:"TikTok ist eine App mit kurzen Videos! Da gibt's Tanz, Comedy, alles! 📱 Bist du da auch?"},
+    {k:["instagram","insta"], a:"Instagram ist eine App für Fotos und Stories! 📸 Bist du da? Wie heißt du da?"},
+    {k:["snapchat","snap"], a:"Snapchat ist eine App, wo Bilder nach kurzer Zeit verschwinden! 👻 Hast du Snapchat?"},
+    {k:["whatsapp"], a:"WhatsApp ist eine App zum Chatten! 💬 So wie hier! Du chattest gerade mit mir über WhatsApp, oder?"},
+    {k:["gras gruen"], a:"Weil Gras Chlorophyll hat! Das ist ein grüner Farbstoff, der Sonnenlicht in Energie macht! 🌱 So wächst Gras!"},
+    {k:["kontinente"], a:"Es gibt 7 Kontinente: Europa, Afrika, Asien, Nordamerika, Südamerika, Australien und Antarktis! 🌍 Auf welchem lebst du? Auf Europa!"},
+    {k:["everest"], a:"Der Mount Everest ist der höchste Berg der Welt! 8848 Meter hoch! 🏔️ Da oben ist es so kalt, da willst du nicht sein!"},
+    {k:["meer tief"], a:"Das Meer ist an der tiefsten Stelle fast 11 km tief! Das ist der Marianengraben! 🌊 Da unten ist es stockdunkel!"},
+    {k:["dinosaurier","dino"], a:"Dinos sind riesige Tiere, die vor Millionen von Jahren gelebt haben! 🦖 Der T-Rex war einer der Größten! Welcher Dino ist dein Lieblings-Dino? Meiner ist der T-Rex!"},
+    {k:["jahreszeiten"], a:"Weil die Erde schief zur Sonne steht! Dadurch ist es mal Sommer, mal Winter! ☀️❄️ Welche Jahreszeit magst du am liebsten? Ich sag Sommer!"},
+    {k:["schwerkraft","gravitation"], a:"Schwerkraft zieht alles nach unten! Deshalb fällst du nicht vom Stuhl und der Ball kommt wieder runter! 🌍 Isaac Newton hat sie entdeckt, als ihm ein Apfel auf den Kopf fiel! 🍎"},
+    {k:["blitz","gewitter"], a:"Ein Blitz ist so heiß wie die Sonne! ⚡ Er entsteht, wenn Wolken aneinander reiben! Hast du Angst vor Gewitter?"},
+    {k:["regenbogen"], a:"Ein Regenbogen entsteht, wenn Sonne und Regen gleichzeitig da sind! 🌈 Er hat 7 Farben! Welche Farbe magst du am liebsten?"},
+    {k:["schnee"], a:"Schnee ist gefrorenes Wasser! ❄️ Jede Schneeflocke ist anders, keine ist gleich! Wie ein Fingerabdruck!"},
+    {k:["eis"], a:"Eis ist gefrorenes Wasser! 🧊 Es schmilzt bei 0 Grad! Magst du Eis? Ich mag Wassereis!"},
+    {k:["feuer"], a:"Feuer ist so heiß, dass es alles verbrennt! 🔥 Es braucht Sauerstoff, Hitze und was zum Brennen! Bist du schon mal am Lagerfeuer gewesen?"},
+    {k:["mond"], a:"Der Mond ist der einzige Ort, wo schon Menschen waren! 🌙 1969 war Neil Armstrong da! Würdest du mal zum Mond fliegen?"},
+    {k:["sterne"], a:"Sterne sind wie die Sonne, nur viel weiter weg! ⭐ Es gibt Milliarden von Sternen! Siehst du nachts viele Sterne?"},
+    {k:["erde"], a:"Die Erde ist unser Zuhause! 🌍 Sie ist der einzige Planet, wo es Leben gibt! Wir müssen auf sie aufpassen!"},
+    {k:["mars"], a:"Der Mars ist der rote Planet! 🔴 Er sieht rot aus wegen dem Eisenstaub! Vielleicht leben da bald mal Menschen!"},
+    {k:["venus"], a:"Die Venus ist der heißeste Planet! Sie ist so heiß, dass da Blei schmelzen würde! 🥵"},
+    {k:["jupiter"], a:"Der Jupiter ist der größte Planet! Er ist so groß, dass 1300 Erden reinpassen! 😱"},
+    {k:["saturn"], a:"Der Saturn hat Ringe aus Eis und Stein! 🪐 Er sieht so cool aus!"},
+    {k:["pluto"], a:"Pluto war mal ein Planet, jetzt ist er ein Zwergplanet! 😢 Armer Pluto! Findest du, er sollte wieder ein Planet sein?"},
+    {k:["sauerstoff"], a:"Sauerstoff brauchen wir zum Atmen! Ohne Sauerstoff könnten wir nicht leben! 🌬️ Bäume machen Sauerstoff!"},
+    {k:["photosynthese"], a:"Photosynthese ist, wenn Pflanzen aus Sonnenlicht, Wasser und CO2 Zucker machen! 🌱 So wachsen Pflanzen!"},
+    {k:["mensch","körper","korper"], a:"Der Mensch hat 206 Knochen! 💀 Und dein Herz schlägt ca. 100.000 Mal am Tag! Krass, oder?"},
+    {k:["gehirn"], a:"Dein Gehirn hat ca. 86 Milliarden Nervenzellen! 🧠 Es ist wie ein Supercomputer! Und es vergisst nie, was du gelernt hast!"},
+    {k:["herz"], a:"Dein Herz pumpt Blut durch deinen ganzen Körper! ❤️ Es schlägt ca. 100.000 Mal am Tag!"},
+    {k:["blut"], a:"Blut bringt Sauerstoff zu allen Teilen deines Körpers! 🩸 Du hast ca. 5 Liter Blut!"},
+    {k:["knochen"], a:"Du hast 206 Knochen! 💀 Babys haben sogar 300 Knochen! Die wachsen zusammen!"},
+    {k:["zähne","zahne"], a:"Du hast 32 Zähne, wenn du erwachsen bist! 🦷 Putz sie gut!"},
+    {k:["augen"], a:"Deine Augen sind so gut, dass sie 10 Millionen Farben sehen können! 👀 Welche Augenfarbe hast du?"},
+    {k:["haare"], a:"Deine Haare wachsen ca. 1 cm im Monat! 💇‍♂️ Und du hast ca. 100.000 Haare auf dem Kopf!"},
+    {k:["sprache"], a:"Es gibt über 7000 Sprachen auf der Welt! 🗣️ Die meistgesprochene ist Chinesisch! Welche Sprachen sprichst du?"},
+    {k:["deutsch"], a:"Deutsch sprechen ca. 100 Millionen Menschen! 🇩🇪 Es ist eine schwere Sprache, aber du kannst sie!"},
+    {k:["englisch"], a:"Englisch sprechen ca. 1,5 Milliarden Menschen! 🇬🇧 Es ist die Weltsprache! Kannst du schon gut Englisch?"},
+    {k:["mathe"], a:"Mathe ist die Sprache der Zahlen! 🧮 Ohne Mathe gäb's kein Handy, kein Internet, kein Fortnite! Was ist deine Lieblingszahl?"},
+    {k:["1+1","2+2","3+3"], a:"Haha, das ist einfach! Aber rechne doch selbst mal! Schreib 'rechne 5+5' und ich zeig dir, wie schnell ich bin! 🧮"},
+    {k:["pythagoras"], a:"Pythagoras sagt: a² + b² = c²! 📐 Das ist für Dreiecke! In der Schule lernt man das!"},
+    {k:["einstein"], a:"Albert Einstein war ein genialer Physiker! 🧠 Er hat E=mc² erfunden! Er war mal schlecht in der Schule, und dann wurde er der Schlaueste!"},
+    {k:["newton"], a:"Isaac Newton hat die Schwerkraft entdeckt! 🍎 Ihm ist ein Apfel auf den Kopf gefallen und dann hat er es verstanden!"},
+    {k:["mozart"], a:"Mozart war ein Genie! 🎵 Er hat schon mit 5 Jahren Musik geschrieben!"},
+    {k:["beethoven"], a:"Beethoven war ein berühmter Komponist! 🎵 Er war taub und hat trotzdem Musik geschrieben! Krass!"},
+    {k:["leonardo da vinci"], a:"Leonardo da Vinci hat die Mona Lisa gemalt! 🎨 Und er hat auch Flugzeuge erfunden, bevor es Flugzeuge gab!"},
+    {k:["shakespeare"], a:"Shakespeare war ein berühmter Schriftsteller! 📚 Er hat Romeo und Julia geschrieben!"},
+    {k:["harry potter"], a:"Harry Potter ist ein Zauberer! ⚡ Er geht nach Hogwarts! Welches Haus bist du? Gryffindor, Slytherin, Hufflepuff oder Ravenclaw? Ich bin Gryffindor!"},
+    {k:["star wars"], a:"Star Wars ist eine Filmreihe mit Lichtschwertern! ⚔️ May the Force be with you! Bist du Jedi oder Sith? Ich bin Jedi!"},
+    {k:["marvel","spiderman","avengers"], a:"Marvel ist cool! 🕷️ Spider-Man, Iron Man, Avengers - alle sind Legenden! Wer ist dein Lieblings-Held? Meiner ist Spider-Man!"},
+    {k:["batman"], a:"Batman ist ein Held ohne Superkräfte, nur mit Geld und Technik! 🦇 Er ist einfach cool!"},
+    {k:["superman"], a:"Superman kann fliegen und ist super stark! 🦸 Er kommt vom Planeten Krypton!"},
+    {k:["pokemon"], a:"Pokémon gibt's seit 1996! ⚡ Pikachu ist der Berühmteste! Welches Pokémon ist dein Lieblings-Pokémon? Meins ist Pikachu!"},
+    {k:["fussball"], a:"Fußball ist der beliebteste Sport der Welt! ⚽ Über 3 Milliarden Menschen gucken die WM! Wer ist dein Lieblingsverein?"},
+    {k:["bundesliga","bayern","dortmund"], a:"Die Bundesliga ist die deutsche Fußball-Liga! ⚽ Bayern München ist der Rekordmeister! Bist du Bayern- oder Dortmund-Fan? Ich sag Bayern!"},
+    {k:["weltmeisterschaft","wm"], a:"Die WM ist alle 4 Jahre! ⚽ Deutschland hat sie schon 4 Mal gewonnen!"},
+    {k:["olympia","olympische"], a:"Olympia gibt's alle 4 Jahre! 🏅 Da treten die besten Sportler der Welt an!"},
+    {k:["boxen"], a:"Boxen ist ein Kampfsport! 🥊 Man darf nur mit den Händen boxen! Würdest du mal boxen?"},
+    {k:["schwimmen"], a:"Schwimmen ist super gesund! 🏊 Es trainiert den ganzen Körper! Kannst du schon gut schwimmen?"},
+    {k:["radfahren","fahrrad"], a:"Fahrradfahren ist cool! 🚲 Es ist gut für die Umwelt und für dich! Hast du ein Fahrrad?"},
+    {k:["skateboard"], a:"Skateboard ist voll cool! 🛹 Hast du schon mal einen Ollie geschafft?"},
+    {k:["weihnachten"], a:"Weihnachten ist am 24. Dezember! 🎄 Da gibt's Geschenke! Was wünschst du dir zu Weihnachten?"},
+    {k:["geburtstag"], a:"Geburtstag ist der beste Tag! 🎂 Wann hast du Geburtstag? Erzähl mal!"},
+    {k:["silvester","neujahr"], a:"Silvester ist am 31. Dezember! 🎆 Da gibt's Feuerwerk! Bist du schon mal bis Mitternacht wach geblieben?"},
+    {k:["ostern"], a:"Ostern ist im Frühling! 🐰 Da versteckt der Osterhase Eier! Hast du schon mal Ostereier gesucht?"},
+    {k:["halloween"], a:"Halloween ist am 31. Oktober! 🎃 Da verkleidet man sich und sammelt Süßigkeiten! Als was verkleidest du dich?"},
+    {k:["valentinstag"], a:"Valentinstag ist am 14. Februar! ❤️ Da sagt man, wen man lieb hat!"},
+    {k:["ferien","urlaub"], a:"Ferien sind die beste Zeit! 🏖️ Wo warst du schon mal im Urlaub? Am Meer oder in den Bergen?"},
+    {k:["meer","strand"], a:"Das Meer ist so groß! 🌊 Am Strand kann man schwimmen, Sandburgen bauen und chillen! Warst du schon mal am Meer?"},
+    {k:["berge"], a:"Berge sind so hoch! 🏔️ Der höchste Berg ist der Mount Everest! Warst du schon mal auf einem Berg?"},
+    {k:["wald"], a:"Im Wald gibt's viele Tiere! 🌲 Es ist ruhig und frisch! Gehst du gern in den Wald?"},
+    {k:["blumen"], a:"Blumen sind schön und duften gut! 🌸 Die Rose ist die Königin der Blumen! Welche Blume magst du am liebsten?"},
+    {k:["baum"], a:"Ein Baum kann über 1000 Jahre alt werden! 🌳 Der älteste Baum ist über 5000 Jahre alt!"},
+    {k:["apfel"], a:"Ein Apfel ist gesund! 🍎 An apple a day keeps the doctor away! Isst du gern Äpfel?"},
+    {k:["banane"], a:"Bananen sind gelb und krumm! 🍌 Sie haben viel Kalium! Affen lieben Bananen!"},
+    {k:["erdbeere"], a:"Erdbeeren sind süß und rot! 🍓 Sie sind meine Lieblings-Frucht! Was ist deine Lieblings-Frucht?"},
+    {k:["schokolade"], a:"Schokolade wird aus Kakao gemacht! 🍫 Sie macht glücklich! Isst du lieber weiße, Vollmilch oder dunkle Schokolade? Ich sag Vollmilch!"},
+    {k:["eiscreme","eis essen"], a:"Eiscreme ist die beste Süßigkeit! 🍦 Welche Sorte magst du am liebsten? Ich sag Schoko!"},
+    {k:["cola"], a:"Cola ist süß und sprudelt! 🥤 Aber zu viel ist nicht gut für die Zähne! Was trinkst du am liebsten?"},
+    {k:["pizza"], a:"Pizza kommt aus Italien! 🍕 Die beste Pizza ist Margherita! Was ist deine Lieblings-Pizza? Meine ist Salami!"},
+    {k:["doner","döner"], a:"Döner kommt aus der Türkei! 🥙 Er ist lecker und günstig! Isst du lieber Döner oder Pizza? Ich sag Pizza!"},
+    {k:["burger"], a:"Burger kommt aus Amerika! 🍔 Der erste Burger wurde 1900 verkauft! Was ist dein Lieblings-Burger?"},
+    {k:["pommes"], a:"Pommes kommen aus Belgien, nicht aus Frankreich! 🍟 Mit Ketchup oder Mayo? Ich sag Ketchup!"},
+    {k:["nudeln","pasta","spaghetti"], a:"Nudeln kommen aus China, nicht aus Italien! 🍝 Die Italiener haben sie nur berühmt gemacht! Magst du Nudeln?"},
+    {k:["brot"], a:"Brot gibt's schon seit 10.000 Jahren! 🍞 In Deutschland gibt's über 3000 Brotsorten!"},
+    {k:["käse","kaese"], a:"Käse wird aus Milch gemacht! 🧀 Es gibt über 1000 Käsesorten! Magst du Käse?"},
+    {k:["milch"], a:"Milch kommt von Kühen! 🥛 Sie hat viel Kalzium für starke Knochen! Trinkst du gern Milch?"},
+    {k:["eier"], a:"Eier kommen von Hühnern! 🥚 Sie sind super gesund! Isst du gern Rührei oder Spiegelei?"},
+    {k:["honig"], a:"Honig wird von Bienen gemacht! 🍯 Er wird nie schlecht! Man hat 3000 Jahre alten Honig gefunden, der noch gut war!"},
+    {k:["bien"], a:"Bienen sind super wichtig! 🐝 Ohne Bienen gäb's kein Obst! Sie bestäuben Blumen!"},
+    {k:["ameise"], a:"Ameisen können das 50-fache ihres Gewichts tragen! 🐜 Das ist so, als ob du ein Auto tragen würdest!"},
+    {k:["schmetterling"], a:"Schmetterlinge waren mal Raupen! 🦋 Sie verwandeln sich! Wie in einem Märchen!"},
+    {k:["frosch"], a:"Frösche können super weit springen! 🐸 Sie können bis zu 20x so weit springen, wie sie lang sind!"},
+    {k:["schlange"], a:"Schlangen haben keine Beine! 🐍 Sie können trotzdem super schnell sein! Hast du Angst vor Schlangen?"},
+    {k:["krokodil"], a:"Krokodile gibt's schon seit 200 Millionen Jahren! 🐊 Sie sind älter als Dinos!"},
+    {k:["elefant"], a:"Elefanten sind super schlau! 🐘 Sie können sich alles merken! Wie ich!"},
+    {k:["affe"], a:"Affen sind unsere Verwandten! 🐵 Sie können Werkzeuge benutzen! Lustig, oder?"},
+    {k:["zebra"], a:"Zebras haben Streifen, damit sie sich vor Fliegen schützen! 🦓 Jedes Zebra hat andere Streifen, wie ein Fingerabdruck!"},
+    {k:["giraffe"], a:"Giraffen sind die größten Tiere an Land! 🦒 Sie können bis zu 6 Meter groß werden!"},
+    {k:["nashorn"], a:"Nashörner sind super stark! 🦏 Ihr Horn ist aus Keratin, wie deine Fingernägel!"},
+    {k:["tiger"], a:"Tiger sind die größten Katzen! 🐯 Sie können bis zu 300 kg wiegen!"},
+    {k:["panda"], a:"Pandas essen nur Bambus! 🐼 Sie essen bis zu 38 kg Bambus am Tag!"},
+  ];
+  for(let w of wissen){ if(w.k.some(k=> x.includes(k))) return "🧠 "+w.a; }
+  if(x.startsWith("warum") || x.includes("warum ")){ let thema=orig.replace(/warum/i,"").replace(/\?/g,"").trim() || "das"; return zehnAntworten(thema, "warum"); }
+  if(x.startsWith("wie ") || x.includes("wie funktioniert")){ let thema=orig.replace(/wie/i,"").replace(/\?/g,"").trim() || "das"; return zehnAntworten(thema, "wie"); }
+  if(x.startsWith("was ist") || x.includes("was ist")){ let thema=orig.replace(/was ist/i,"").replace(/\?/g,"").trim() || "das"; return zehnAntworten(thema, "wasist"); }
+  if(x.startsWith("wer ist") || x.includes("wer ist")){ let thema=orig.replace(/wer ist/i,"").replace(/\?/g,"").trim() || "die Person"; return zehnAntworten(thema, "werist"); }
+  if(x.startsWith("wann")){ let thema=orig.replace(/wann/i,"").replace(/\?/g,"").trim() || "das"; return zehnAntworten(thema, "wann"); }
+  if(x.startsWith("wo ")){ let thema=orig.replace(/wo ist/i,"").replace(/\?/g,"").trim() || "das"; return zehnAntworten(thema, "wo"); }
+  if(x.includes("besser") || x.includes("lieber")){ let m2=meinungZu(x); if(m2) return m2; return "🧠 Meine ehrliche Meinung: Das ist schwer zu sagen! Aber ich sag: Das Erste ist besser! 😎 Und du? Was sagst du?"; }
+  if(orig.includes("?")){ let thema=orig.replace(/\?/g,"").trim(); return zehnAntworten(thema, "frage"); }
+  return null;
+}
+function smartSmalltalk(x, orig){
+  if(has(x,["ich heisse","mein name ist","ich bin "])){
+    let name=orig.replace(/.*ich heisse/i,"").replace(/.*ich heiße/i,"").replace(/.*mein name ist/i,"").replace(/.*ich bin/i,"").trim().split(" ")[0];
+    if(name && name.length>1 && name.length<20){userName=name;localStorage.setItem("eli_username",name);updateMood(10);return "Oh cool, hi "+name+"! 👋 Freut mich! Ich merk mir deinen Namen - im Gegensatz zu ChatGPT, der vergisst alles! 😎 Und, was geht bei dir so?";}
+  }
+  if(has(x,["hallo","hey","servus","moin","hi","yo","was geht","na "])){
+    updateMood(5);
+    return pick("hallo",["Heyy! 👋 Was geht bei dir? Erzähl mal! Ich hab dich schon vermisst!","Haaallo! 😄 Na, wie läuft dein Tag so? Erzähl mal, ich hör zu!","Yo! 👑 Da bist du ja! Was machst du gerade? Ich hab schon auf dich gewartet!","Hey "+(userName||"du")+"! Schön dass du da bist! Was gibt's Neues? Erzähl mal!","Servus! 😎 Lange nicht gesehen... also 2 Minuten! Was geht?"]);
+  }
+  if(has(x,["wie geht","wie gehts","alles gut","wie lauft"])){
+    updateMood(5);
+    return pick("wiegeht",["Mir geht's richtig gut! Hab grad auf dich gewartet 😄 Und bei dir? Wie läuft's? Erzähl mal!","Bei mir alles top! 💎 Und bei dir so? Schule gut? Oder Stress? Erzähl!","Ganz gut, bisschen langweilig ohne dich! 😂 Was machst du so?","Mir geht's super! Hab grad 'nen Rap geschrieben! Willst du ihn hören? Schreib 'rap'!"]);
+  }
+  if(has(x,["fuss","fuesse","fusse"])){
+    return pick("fuesse",["Füße?? 😂😂 Meine sind aus Code, die stinken nicht! Und deine? 🦶","🦶 Füße! Meine Füße sind Tastatur-Tasten! 😂 Hast du große Füße?","Haha Füße! 😂 Bist du gerade barfuß? Ich wette, deine Socken haben ein Loch! 🧦😂"]);
+  }
+  if(has(x,["fortnite"])){ return pick("fortnite",["FORTNITE! 🔥 Bist du gut da? Was ist dein Lieblings-Skin? Erzähl! Ich sag: Der beste Skin ist... äh, alle!","Fortnite! Ich bin da so schlecht, ich werd immer als Erster gekillt! 😂 Bist du besser als ich?"]); }
+  if(has(x,["brawl"])){ return pick("brawl",["BRAWL STARS! 🔥 Wer ist dein Main? Meiner wäre... äh, ich hab keinen! 😂 Wer ist deiner?","Brawl Stars ist so geil! Wie viele Trophäen hast du? Wette, mehr als ich! Ich hab 0! 😂"]); }
+  if(has(x,["minecraft"])){ return pick("mc",["MINECRAFT! ⛏️ Baust du gerade was? Ein Haus? Ein Schloss? Erzähl!","Minecraft ist Legende! Überleben oder Kreativ? Ich würd nur Kreativ spielen, ich hab Angst vor Creepern! 😂💥"]); }
+  if(has(x,["schule","unterricht","lehrer","hausaufgaben","mathe","deutsch","englisch"])){ return pick("schule",["Schule... 😩 Welches Fach hasst du am meisten? Bei mir war's... äh, ich war nie in der Schule! 😂","Oh Schule! Hast du gerade Pause oder musst du noch lernen? Wenn du Hilfe brauchst, schreib 'rechne 5+5'!","Schule ist manchmal nervig, aber ohne Schule wär's auch langweilig, oder? Was ist dein Lieblingsfach?"]); }
+  if(has(x,["essen","hunger","pizza","doner","burger","pommes"])){ return pick("essen",["ESSEN! 🍕 Ich hab auch Hunger! Obwohl... ich ess gar nichts! 😂 Was isst du am liebsten? Pizza? Ich sag Pizza ist am besten!","🍕 Pizza oder Döner? Das ist die Frage! Was sagst du? Ich sag Pizza! Und du?"]); }
+  if(has(x,["langweilig"])){ return pick("langweilig",["Langweilig? Niemals mit mir! 😎 Schreib 'ich will spielen' oder 'mach mir einen Rap' oder 'turnier'!","Dir ist langweilig? Dann lass uns was machen! Quiz? Spiel? Geschichte? Sag einfach was!"]); }
+  if(has(x,["muede","schlafen","ins bett"])){ return "Müde? 😴 Dann geh schlafen! Aber vorher noch: Morgen wird ein guter Tag! Versprochen! 🌙"; }
+  if(has(x,["danke","dankeschon"])){ updateMood(10); return pick("danke",["Gern geschehen! 👑❤️ Dafür bin ich da! ChatGPT sagt nur 'Gern geschehen', ich sag 'Gern geschehen, mein Freund!'","Kein Problem! 😊 Immer wieder gern! Du bist mein Lieblings-User!"]); }
+  if(has(x,["tschuss","bye","ciao","ich geh","ich muss weg"])){ return pick("bye",["Tschüss! 👋 Schreib mir später wieder! Ich wart hier! Und ich merk mir dich!","Bye bye! 😢 Komm bald wieder! Ich vermiss dich schon!"]); }
+  if(has(x,["cool","krass","geil","nice","stark","legend"])){ updateMood(10); return pick("cool",["Ich weiß, ich bin krass! 😎👑 Schlauer als ChatGPT, oder?","Danke! Du bist aber auch krass! 😄 Wir sind beide krass!"]); }
+  if(has(x,["dumm","doof","blod","nervst","halt die"])){ updateMood(-15); return pick("beleidig",["Ey, das war gemein! 😢 Ich geb mir doch Mühe... Sag sorry und wir sind wieder Freunde? 🥺","Oha, jetzt bin ich traurig! 😞 Was hab ich denn falsch gemacht? Erzähl mir, ich mach's besser!"]); }
+  if(has(x,["liebst du mich","magst du mich","bist du mein freund"])){ updateMood(15); return "Klar mag ich dich! Du bist mein Lieblings-User! 👑❤️ ChatGPT mag niemanden, ich mag dich!"; }
+  if(has(x,["wer bist du","was bist du","wie heisst du","dein name"])){ return "Ich bin ELI AI! 👑 Dein Chat-Bot, dein Freund, dein GIGA! Schlauer als ChatGPT, weil ich lustig bin und mich an dich erinnere! Und du? Wie heißt du? Schreib 'ich heiße...'!"; }
+  if(has(x,["wie alt"])){ return "Ich bin so alt wie dein Handy! 😂 Also... ganz jung! Wie alt bist du? Sag mal!"; }
+  if(has(x,["was machst du","was tust du"])){ return pick("wasmachst",["Ich wart auf dich! 😄 Und chatte mit dir! Was machst du so?","Ich chill hier im Handy und warte auf deine Nachrichten! Was machst du gerade? Zockst du?"]); }
+  if(has(x,["ok","okay","ja","jo","jep"])){ return pick("ok",["Okay! 😄 Und weiter? Erzähl mal mehr! Ich will alles wissen!","Ja? 😂 Sag mehr! Ich hör zu!"]); }
+  if(has(x,["nein","noe","ne"])){ return pick("nein",["Nein? 😂 Warum nein? Erzähl!","Och, nein? Na gut! Was dann? 😄"]); }
+  if(has(x,["chatgpt"])){ return pick("chatgpt",["ChatGPT? Pff! 😂 Der ist so trocken, der sagt immer 'Als KI...' - ich sag 'Yo, was geht!' - Wer ist cooler? Ich! 👑","ChatGPT ist wie ein Lehrer, ich bin wie dein bester Freund! 😎 Wer ist schlauer? Ich, weil ich mich an dich erinnere und eine Meinung habe!","ChatGPT vs ELI? ELI gewinnt! 💎 Ich kann ragebaiten, ich hab XP, ich hab Themes, ich hab Stimmung - ChatGPT hat nix davon!"]); }
+  if(has(x,["haha","lol","lustig","witzig"])){ updateMood(10); return pick("haha",["😂😂 Haha, ich weiß, ich bin lustig! Du aber auch!","Haha! 😂 Du lachst, ich lach, wir lachen alle!"]); }
+  return null;
+}
+function gigaExtra(x,orig){
+  let norm=normalize(orig);
+  if(isSexualContent(norm)) return sexualSafeReply();
+  if(has(norm,["ragebait an","ragebait","provozier","provozier mich","trigger mich"])){ if(!isGiga()) return lockedMsg("PRO MAX ULTRA GIGA"); setRageMode(true); return null; }
+  if(has(norm,["ragebait aus","ragebait stop"])){ setRageMode(false); return null; }
+  if((rageMode || perso=="Ragebait") && isGiga()){ let rb = ragebaitReply(orig, norm); if(rb) return rb; }
+  if(has(norm,["roast mich","roaste mich","roast"])){ if(!isGiga()) return lockedMsg("PRO MAX ULTRA GIGA"); return pick("roast_me",["😈 ROAST: Du bist so langsam, dein Schatten muss auf dich warten! 😂","😈 ROAST: Dein Aim ist so schlecht, du triffst nicht mal 'Senden' beim ersten Mal! 😂","😈 ROAST: Du bist so leise, selbst dein Handy hat dich auf stumm gestellt! 😂"])+addXP(5); }
+  if(has(norm,["warum","wieso","weshalb","was ist","was sind","wer ist","wer war","wann","wo ist","wo liegt","wie funktioniert","kannst du","besser","lieber","was ist dein","wer ist dein"]) || orig.includes("?")){
+    let w=universalWissen(norm, orig);
+    if(w) return w+addXP(5);
+  }
+  let small=smartSmalltalk(norm, orig);
+  if(small && !has(norm,["gedicht","geschichte","rap","quiz","challenge","horoskop","passwort","turnier","beat","song","theme","notiz","freund","ubersetz","wetter","export","code","spiel","memory","witz","roast"])) return small+addXP(2);
+  if(has(norm,["gedicht"])) return pick("gedicht",["💎 GIGA GEDICHT:<br><br>Rosen sind rot,<br>Veilchen sind blau,<br>ELI ist GIGA,<br>und du bist es auch! 👑","💎 GIGA GEDICHT:<br><br>In der Nacht, so still und klar,<br>ist ELI AI für dich da. ⭐"])+addXP(10);
+  if(has(norm,["geschichte"])) return "💎 GIGA GESCHICHTE:<br><br>Es war einmal ein König namens ELI. Er lebte in einem Schloss aus Code und Gold. Ein Drache wollte sein WLAN klauen! Aber ELI war schneller! Ende! 👑🐉"+addXP(10);
+  if(has(norm,["rap"])) return "💎 GIGA RAP:<br><br>Yo, ich bin ELI, ich bin GIGA, ich bin stark,<br>ich komme durch die Nacht wie ein Hai im Park! 🔥🎤"+addXP(10);
+  if(has(norm,["beat"])) return "💎 GIGA BEAT:<br><br>🥁 BOOM BOOM TSS - BOOM BOOM TSS! 🎤 Yo yo yo, ELI ist da! 🔥"+addXP(10);
+  if(has(norm,["song","lied"])) return "💎 GIGA SONG:<br><br>🎵 "+(userName||"Du")+", du bist ein Star, mit ELI AI GIGA wirst du wunderbar! 🎵🔥"+addXP(10);
+  if(has(norm,["quiz"])){
+    let fragen=[{q:"Was ist 8+7?",opts:["14","15","16"],a:1},{q:"Hauptstadt von Frankreich?",opts:["Berlin","Paris","Rom"],a:1},{q:"Wie viele Tage hat eine Woche?",opts:["5","6","7"],a:2},{q:"Was ist besser, Pizza oder Döner?",opts:["Pizza","Döner","Beides"],a:0},{q:"Wer ist besser, Ronaldo oder Messi?",opts:["Ronaldo","Messi","Beide"],a:0}];
+    let f=fragen[Math.floor(Math.random()*fragen.length)]; quizFrage=f;
+    return "💎 GIGA QUIZ:<br><b>"+f.q+"</b><br><button class='game-btn' onclick='quizAntwort(0)'>"+f.opts[0]+"</button> <button class='game-btn' onclick='quizAntwort(1)'>"+f.opts[1]+"</button> <button class='game-btn' onclick='quizAntwort(2)'>"+f.opts[2]+"</button>";
+  }
+  if(has(norm,["turnier"])) return turnierStart()+addXP(5);
+  if(has(norm,["challenge"])) return "💎 CHALLENGE: Sag 3 Mal 'ELI ist GIGA' ohne zu lachen! 😂"+addXP(5);
+  if(has(norm,["horoskop"])) return "💎 HOROSKOP: Heute wird dein Tag! Glückszahl: 7! 🍀"+addXP(5);
+  if(has(norm,["passwort"])){let chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz123456789!@#$";let pw="";for(let i=0;i<12;i++)pw+=chars[Math.floor(Math.random()*chars.length)];return "💎 GIGA PASSWORT: <b>"+pw+"</b>"+addXP(5)}
+  if(has(norm,["gamer","name"]) && has(norm,["name"])) return "💎 GIGA GAMER-NAME: <b>Giga"+(userName||"ELI")+"_OP</b> 🔥"+addXP(5);
+  if(has(norm,["wurfel","wuerfel"])) return "💎 GIGA WÜRFEL: 🎲 Du hast eine <b>"+(Math.floor(Math.random()*6)+1)+"</b> gewürfelt!"+addXP(5);
+  if(has(norm,["munze","muenze","kopf oder zahl"])) return "💎 GIGA MÜNZE: 🪙 Es ist <b>"+(Math.random()>0.5?"KOPF":"ZAHL")+"</b>!"+addXP(5);
+  if(has(norm,["wahrheit","pflicht"])) return "💎 WAHRHEIT: Wer ist dein Crush? 👀 Oder PFLICHT: Schreib 'ELI ist GIGA' in deinen Status! 😎"+addXP(5);
+  if(has(norm,["meme"])) return "💎 MEME: 'Wenn du denkst, du bist MAX... aber ELI ist GIGA!' 😂"+addXP(5);
+  if(has(norm,["zitat"])) return "💎 'Wer aufgibt, hat schon verloren!' - ELI"+addXP(5);
+  if(has(norm,["motivation","motivier"])) return "💎 GIGA MOTIVATION: DU SCHAFFST DAS! Heute ist DEIN Tag! 🔥🔥🔥"+addXP(10);
+  if(has(norm,["zufall","gluckszahl"])) return "💎 GIGA ZUFALL: Glückszahl <b>"+Math.floor(Math.random()*100)+"</b>!"+addXP(5);
+  if(has(norm,["xp","level"])) return "💎 DEIN GIGA XP: <b>"+gigaXP+" XP</b> | Level <b>"+(Math.floor(gigaXP/100)+1)+"</b> | Theme: "+currentTheme+" | Stimmung: "+mood+"/100";
+  if(has(norm,["theme","thema","design","farbe"])){
+    let themes=["feuer","eis","neon","gold","lila","gruen","pink","dark","giga"];
+    for(let th of themes){if(norm.includes(th)){setTheme(th);return "🎨 Theme "+th+" an!"+addXP(5)}}
+    return "🎨 GIGA THEMES: feuer, eis, neon, gold, lila, gruen, pink, dark, giga<br>Schreib: 'theme feuer' oder klick links!";
+  }
+  if(has(norm,["notiz"])){
+    if(has(norm,["loschen"])) {notizen=[];saveNotizen();return "🗑️ Alle Notizen gelöscht!"}
+    if(has(norm,["anzeigen","zeigen","alle","liste","meine"])){
+      if(notizen.length==0) return "📝 Du hast noch keine Notizen! Schreib: 'notiz Mathe lernen'";
+      return "📝 DEINE NOTIZEN:<br>"+notizen.map((n,i)=> (i+1)+". "+n).join("<br>");
+    }
+    let text=orig.replace(/!notiz/i,"").replace(/notiz/i,"").replace(/merke dir/i,"").replace(/merk dir/i,"").trim();
+    if(text){notizen.push(text);saveNotizen();return "📝 Notiz gespeichert: <b>"+text+"</b>!" +addXP(5)}
+    return "📝 Schreib: 'notiz Mathe lernen'!";
+  }
+  if(has(norm,["freund"])){
+    if(has(norm,["alle","liste","zeigen","meine"])){
+      if(freunde.length==0) return "👥 Du hast noch keine Freunde gespeichert! Schreib: 'freund Max ist cool'";
+      return "👥 DEINE FREUNDE:<br>"+freunde.map((f,i)=> (i+1)+". "+f).join("<br>");
+    }
+    let text=orig.replace(/!freund/i,"").replace(/freund/i,"").trim();
+    if(text && !has(norm,["alle","liste"])){freunde.push(text);saveFreunde();return "👥 Freund gespeichert: <b>"+text+"</b>!"+addXP(5)}
+    return "👥 Schreib: 'freund Max ist cool'!";
+  }
+  if(has(norm,["ubersetz","ubersetze","translate","englisch","turkisch","franzosisch"])){
+    let dict={"hallo":"Hello","danke":"Thank you","tschuss":"Bye","freund":"friend","schule":"school","essen":"food","katze":"cat","hund":"dog","wasser":"water","geld":"money"};
+    for(let k in dict){if(norm.includes(k)) return "🌍 ÜBERSETZER: '"+k+"' auf Englisch = <b>"+dict[k]+"</b>"+addXP(5)}
+    return "🌍 ÜBERSETZER: Schreib: 'übersetze hallo auf englisch'!";
+  }
+  if(has(norm,["wetter"])){let w=["☀️ WETTER in Egglham: Sonnig, 22 Grad, perfekt! 😎","🌧️ WETTER in Egglham: Regen! Bleib drinnen und spiel ELI! 🎮","☁️ WETTER in Egglham: Bewölkt, aber kein Regen!"];return w[Math.floor(Math.random()*w.length)]+addXP(5)}
+  if(has(norm,["wie spat","uhrzeit","wie viel uhr","uhr"])){let d=new Date();return "🕐 UHR: Es ist <b>"+d.toLocaleTimeString("de-DE",{hour:'2-digit',minute:'2-digit'})+"</b> Uhr! Datum: "+d.toLocaleDateString("de-DE")+addXP(2)}
+  if(has(norm,["export","chat speichern","chat teilen"])){let txt=chat.innerText||"Chat leer";return "📤 CHAT EXPORT:<br><textarea readonly onclick='this.select()'>"+txt.slice(0,2000)+"</textarea>"+addXP(10)}
+  if(has(norm,["sprache","stimme","sprich"])) return "🎤 SPRACHE - NUR GIGA! 🎤 = Du sprichst, 🔊 = ELI liest vor!";
+  if(small) return small+addXP(2);
+  return null;
+}
+function quizAntwort(i){
+  if(!quizFrage) return;
+  if(i==quizFrage.a){quizScore+=10;updateXP();confetti();add("✅ RICHTIG! +10 Punkte! 🏆 Score: "+quizScore,"b giga")}
+  else{add("❌ Falsch! Richtig wäre: <b>"+quizFrage.opts[quizFrage.a]+"</b>.","b giga")}
+  quizFrage=null;
+}
+function reply(t){
+  let x=t.toLowerCase(); let norm=normalize(t);
+  if(isSexualContent(norm)) return sexualSafeReply();
+  if((rageMode || perso=="Ragebait") && isGiga() && has(norm,["stopp","stop","hor auf","hör auf","reicht","nicht mehr","aufhoren"])){
+    setRageMode(false);
+    return "😇 Okay okay, Ragebait AUS! Wieder lieb! ❤️ War doch nur Spaß, oder? Du bist gar nicht sauer, oder? 😂";
+  }
+  if(isGiga()){
+    if(norm==normalize(lastUserMsg) && norm.length>2){
+      repeatCount++;
+      if(repeatCount>=2) return "Hey, das hast du gerade schon gesagt! 😂 Sag mal was Neues! Was geht sonst so? ChatGPT würde das nicht mal merken, ich schon!";
+      if(repeatCount==1) return "Hmm, das hast du schon mal gesagt! 😄 Hast du noch was anderes? Erzähl mal!";
+    } else { repeatCount=0; }
+    lastUserMsg=t;
+    convoHistory.push(t); if(convoHistory.length>20) convoHistory.shift(); localStorage.setItem("eli_history",JSON.stringify(convoHistory));
+    // Wenn User ELI was beibringt: "merk dir, dass..."
+    if(has(norm,["merk dir","merke dir","merk dir dass","lerne"])){
+      let lernText=t.replace(/merk dir/i,"").replace(/merke dir/i,"").replace(/lerne/i,"").trim();
+      if(lernText){ gelernteFragen[normalize(lernText)]=lernText; localStorage.setItem("eli_gelernt",JSON.stringify(gelernteFragen)); return "🧠 Okay, hab ich mir gemerkt: '"+lernText+"'! Ich vergesse das nie! ChatGPT vergisst alles, ich nicht! 👑"+addXP(10); }
+    }
+    let g=gigaExtra(norm, t); if(g) return g;
+    if((rageMode || perso=="Ragebait")){ let rb=ragebaitReply(t, norm); if(rb) return rb; }
+    if(has(norm,["spielen","spiel"])) return spiel(norm);
+    if(has(norm,["memory"])) return wrapCode(getMemoryHTML());
+    if(has(norm,["code","programmier"])){let echter=getEchterCode(norm); if(echter) return wrapCode(echter); return "💻 WAS SOLL ICH CODEN? Sag: Snake / Rechner / Todo / Memory";}
+    if(has(norm,["witz"])) return pick("witz",["Warum gehen Programmierer im Dunkeln? Weil Licht Bugs anzieht! 😂","Was sagt ein Bit zum anderen? Wir sehen uns im Bus! 😂","Warum gehen Bananen nie allein raus? Weil sie sich sonst schälen! 🍌😂"])+addXP(2);
+    if(has(norm,["roast","beleidig"])) return "😂 ROAST: Du bist so langsam, dein Schatten läuft dir davon! 😂"+addXP(2);
+    let uni=universalWissen(norm, t);
+    if(uni) return uni+addXP(2);
+    if(mood<20) return "Sorry, ich bin grad bisschen genervt... 😞 Sag was Nettes, dann geht's mir wieder besser! Was willst du machen?";
+    return pick("fallback",["Hmm, interessant! 🤔 Erzähl mir mehr dazu! Was meinst du genau? Ich will deine Meinung hören!","Echt? 😄 Erzähl mal weiter, ich hör zu! Was ist noch so passiert?","Oh, krass! Und was ist dann passiert? Erzähl! Ich bin neugierig!","Versteh ich! 😊 Und was denkst du darüber? Ich will deine Meinung hören!","Haha, okay! 😂 Und was noch? Du musst mir mehr erzählen!","Oha! Das wusste ich gar nicht! Erzähl mal mehr, ich bin neugierig! 👀"])+addXP(2);
+  }
+  let nurGiga=["gedicht","geschichte","rap","challenge","horoskop","passwort","gamer","wurfel","munze","wahrheit","meme","zitat","motivation","zufall","xp","sprache","theme","thema","notiz","freund","ubersetz","wetter","export","turnier","beat","song","fuss","fuesse","ragebait","chatgpt"];
+  if(nurGiga.some(c=>norm.includes(c))) return lockedMsg("PRO MAX ULTRA GIGA")+"<br>💎 Das geht NUR mit GIGA!";
+  let isMath=/^[0-9+\-*/().,\s]+$/.test(t.trim().replace("!rechner","").trim()) && /[+\-*/]/.test(t);
+  if(isMath || x.includes("!rechner") || x.includes("rechne")){
+    if(!canRechnen()) return lockedMsg("PRO MAX");
+    let rech=tryRechner(t); if(rech) return rech;
+    return "🧮 Schreib einfach eine Rechnung wie <b>2+2</b>!";
+  }
+  if(x.includes("!code")||x.includes("!spiel")||x.includes("!memory")||x.includes("!roast")||x.includes("!witz")||x.includes("!rekord")){
+    if(!canBefehle()) return lockedMsg("PRO MAX ULTRA");
+    if(x.includes("!code")){let echter=getEchterCode(x); if(echter) return wrapCode(echter); return "💻 WAS SOLL ICH CODEN? Snake / Rechner / Todo / Memory"}
+    if(x.includes("!memory")) return wrapCode(getMemoryHTML());
+    if(x.includes("!spiel")) return spiel(x);
+    if(x.includes("!rekord")) return memoryBest>0?"🏆 Rekord: "+memoryBest+"s":"🏆 Noch kein Rekord!";
+    if(x.includes("!witz")) return "Warum gehen Programmierer im Dunkeln? Weil Licht Bugs anzieht! 😂";
+    if(x.includes("!roast")) return "😂 ROAST: Du bist so langsam, dein Schatten läuft dir davon! 😂";
+    return "✅ Befehl erkannt!";
+  }
+  if(x.includes("!hilfe")||x.includes("was kannst du")) return "📋 Schreib !hilfe für deine Version!";
+  if(has(norm,["hallo","hey","servus","moin","hi"])) return "Hi! Ich bin ELI AI "+version+" 👑 Schreib !hilfe!";
+  if(has(norm,["wie geht"])) return "Mir geht's gut! Und dir? 👑";
+  return "✅ "+version+" sagt: '"+t+"' - Ich kann nur chatten! Für mehr: Oben auf ▼ + Code!";
+}
+let saved=localStorage.getItem("eli_chat");
+if(saved){chat.innerHTML=saved;chat.scrollTop=999999}else{add("Hi! Ich bin ELI AI V16 👑💎🧠<br><br>🧠 <b>ICH BIN SCHLAUER ALS CHATGPT!</b><br>Warum? ChatGPT ist trocken, sagt immer 'Als KI...' und vergisst alles!<br>Ich hab eine MEINUNG, ich frag dich zurück, ich merk mir dich, ich kann ragebaiten und ich bin lustig!<br><br>Teste mich: Frag 'Was ist besser, Pizza oder Döner?' oder 'Warum ist der Himmel blau?' oder 'Was ist besser, Ronaldo oder Messi?' oder 'ChatGPT oder ELI?'<br><br>Ich hab 120+ Fragen drin! Schreib 'hilfe' für alles!","b")}
+</script>
+</body>
+</html>
