@@ -2,19 +2,19 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ELI AI</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0f0f0f;color:#fff;font-family:Arial;display:flex;height:100vh;overflow:hidden}
-.sidebar{width:230px;background:#141414;padding:16px 12px;display:flex;flex-direction:column;gap:6px;flex-shrink:0;border-right:1px solid #222}
+*{box-sizing:border-box}body{margin:0;background:#0f0f0f;color:#fff;font-family:Arial;display:flex;height:100vh;height:100dvh;overflow:hidden}
+.sidebar{width:230px;background:#141414;padding:16px 12px;display:flex;flex-direction:column;gap:6px;flex-shrink:0;border-right:1px solid #222;overflow-y:auto}
 .logo{font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px;padding:4px 8px 14px}
 .logo span{color:#FFD700}
 .side-title{font-size:11px;opacity:.5;padding:8px 8px 2px;letter-spacing:1px}
 .side-btn{padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px;color:#ddd}
 .side-btn:hover,.side-btn.active{background:#222;color:#fff}
 .side-btn b{color:#FFD700}
-.main{flex:1;display:flex;flex-direction:column;min-width:0}
-.topbar{background:#000;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{background:#000;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222;flex-shrink:0}
 .version-btn{background:#1a1a1a;border:1px solid #333;color:#fff;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:700;position:relative}
 .dropdown{position:absolute;top:48px;left:16px;background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:6px;width:260px;display:none;z-index:99}
 .dropdown button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;border-radius:8px;cursor:pointer;font-size:14px}
@@ -22,11 +22,11 @@
 .dropdown button small{opacity:.5;display:block;font-size:11px}
 .top-right{display:flex;gap:8px;align-items:center}
 .code-btn{background:#FFD700;color:#000;border:0;padding:8px 14px;border-radius:20px;font-weight:900;cursor:pointer}
-.avatar{width:32px;height:32px;background:#FFD700;color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900}
-.content{flex:1;overflow:auto;padding:20px}
+.avatar{width:32px;height:32px;background:#FFD700;color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
+.content{flex:1;overflow-y:auto;padding:20px;padding-bottom:20px;min-height:0;-webkit-overflow-scrolling:touch}
 .perso-title{font-size:13px;opacity:.7;margin-bottom:10px}
 .perso-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.perso-btn{padding:9px 16px;border-radius:20px;border:1px solid #333;background:#1a1a1a;color:#fff;cursor:pointer}
+.perso-btn{padding:11px 18px;border-radius:20px;border:1px solid #333;background:#1a1a1a;color:#fff;cursor:pointer;font-size:15px}
 .perso-btn.active{background:#FFD700;color:#000;font-weight:900;border-color:#FFD700}
 .hint{background:#1a1a1a;border:1px solid #222;border-radius:12px;padding:14px;font-size:14px;opacity:.9}
 #chat{margin-top:16px;display:flex;flex-direction:column;gap:10px}
@@ -37,9 +37,10 @@
 .msg.giga{border:2px solid #00e5ff;box-shadow:0 0 20px #00e5ff,0 0 30px #FFD700;background:#0d1b22}
 .msg.rage{border:2px solid #ff3b00!important;box-shadow:0 0 15px #ff3b00;background:#220d08}
 .msg.lustig{border:2px solid #ff00e5!important;box-shadow:0 0 15px #ff00e5;background:#220a1e}
-.inputbar{padding:12px 16px;border-top:1px solid #222;display:flex;gap:8px}
-.inputbar input{flex:1;padding:12px 16px;border-radius:20px;border:0;background:#222;color:#fff;outline:0}
-.inputbar button{padding:12px 16px;border-radius:20px;border:0;background:#FFD700;font-weight:900;cursor:pointer}
+/* EINGABE LEISTE - JETZT FEST UNTEN! */
+.inputbar{padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));border-top:1px solid #222;display:flex;gap:8px;background:#0f0f0f;flex-shrink:0;position:sticky;bottom:0;z-index:50}
+.inputbar input{flex:1;min-width:0;padding:13px 16px;border-radius:20px;border:0;background:#222;color:#fff;outline:0;font-size:16px}
+.inputbar button{padding:12px 18px;border-radius:20px;border:0;background:#FFD700;font-weight:900;cursor:pointer;font-size:16px;flex-shrink:0}
 #codeModal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:200}
 .modal-box{background:#1a1a1a;border:1px solid #333;padding:22px;border-radius:16px;width:90%;max-width:340px;text-align:center}
 .modal-box input{width:100%;padding:12px;border-radius:12px;border:0;background:#222;color:#fff;margin:12px 0;text-align:center;font-size:18px;letter-spacing:2px;outline:0}
@@ -48,14 +49,26 @@
 code{background:#000;color:#7CFF00;padding:2px 5px;border-radius:6px}
 .admin-card{background:#1a1a1a;border:1px solid #333;border-radius:14px;padding:16px;margin-bottom:12px}
 .admin-card h3{margin:0 0 8px}.admin-card label{display:block;font-size:12px;opacity:.6;margin:10px 0 5px}
-.admin-card input,.admin-card textarea,.admin-card select{width:100%;padding:11px;border-radius:10px;border:1px solid #333;background:#222;color:#fff;outline:none}
+.admin-card input,.admin-card textarea,.admin-card select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#222;color:#fff;outline:none;font-size:16px}
 .admin-card textarea{min-height:70px}
-.btn-yellow{background:#FFD700;color:#000;border:0;padding:11px 14px;border-radius:10px;font-weight:900;cursor:pointer;width:100%}
-.btn-dark{background:#333;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
-.btn-red{background:#5a1b29;color:#ffb4c0;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
+.btn-yellow{background:#FFD700;color:#000;border:0;padding:12px 14px;border-radius:10px;font-weight:900;cursor:pointer;width:100%;font-size:15px}
+.btn-dark{background:#333;color:#fff;border:0;padding:10px 12px;border-radius:8px;cursor:pointer}
+.btn-red{background:#5a1b29;color:#ffb4c0;border:0;padding:10px 12px;border-radius:8px;cursor:pointer}
 .learn-item{background:#222;border-radius:10px;padding:10px;margin-top:8px;font-size:14px}
 .hidden{display:none!important}
-@media(max-width:700px){.sidebar{display:none}}
+/* HANDY MENÜ - nur auf Handy sichtbar */
+.mobile-nav{display:none;gap:6px;padding:10px 12px;background:#141414;border-bottom:1px solid #222;flex-shrink:0}
+.mobile-nav button{flex:1;padding:10px 4px;border-radius:12px;border:1px solid #333;background:#1a1a1a;color:#fff;cursor:pointer;font-size:13px}
+.mobile-nav button.active{background:#FFD700;color:#000;font-weight:900;border-color:#FFD700}
+@media(max-width:700px){
+  .sidebar{display:none}
+  .mobile-nav{display:flex}
+  .topbar{padding:10px 12px}
+  .code-btn{padding:8px 10px;font-size:13px}
+  .version-btn{padding:8px 10px;font-size:13px}
+  .content{padding:14px}
+  .msg{max-width:92%}
+}
 </style>
 </head>
 <body>
@@ -93,9 +106,15 @@ code{background:#000;color:#7CFF00;padding:2px 5px;border-radius:6px}
       <div class="avatar" id="avatarEl">E</div>
     </div>
   </div>
+  <!-- HANDY MENÜ - DAMIT DU AUCH AUF HANDY IN ADMIN KOMMST -->
+  <div class="mobile-nav">
+    <button id="mChat" class="active" onclick="showPage('chatPage')">💬 Chat</button>
+    <button id="mAdmin" onclick="showPage('adminPage')">⚙️ Admin</button>
+    <button id="mNamen" onclick="showPage('namenPage')">👤 Namen</button>
+  </div>
   <div id="chatPage" style="display:flex;flex-direction:column;flex:1;min-height:0">
-    <div class="content">
-      <div class="perso-title">Persönlichkeit: <b id="persoLabel">✨ Normal</b> — klick oben und merk den Unterschied!</div>
+    <div class="content" id="contentBox">
+      <div class="perso-title">Persönlichkeit: <b id="persoLabel">✨ Normal</b></div>
       <div class="perso-row">
         <button class="perso-btn active" id="p-Normal" onclick="setPerso('Normal',null)">✨ Normal</button>
         <button class="perso-btn" id="p-Rage" onclick="setPerso('Rage',null)">🔥 Rage</button>
@@ -103,10 +122,10 @@ code{background:#000;color:#7CFF00;padding:2px 5px;border-radius:6px}
       </div>
       <div class="hint" id="hint">ELI kennt ca. 1000 Themen + deine eigenen + merkt sich Namen!</div>
       <div id="chat"></div>
-      <div style="font-size:11px;opacity:.5;text-align:center;margin-top:16px">Tipp: Wechsel die Persönlichkeit und schreib das Gleiche — z.B. "hallo" oder "Max" — und guck, wie anders ELI antwortet!</div>
+      <div style="font-size:11px;opacity:.5;text-align:center;margin-top:16px">Tipp: Schreib einen Namen wie "Max" — ELI fragt, wer das ist!</div>
     </div>
     <div class="inputbar">
-      <input id="inp" placeholder="Schreib was... !code !roast • oder einen Namen" onkeydown="if(event.key=='Enter')send()">
+      <input id="inp" placeholder="Schreib was..." enterkeyhint="send" onkeydown="if(event.key=='Enter')send()">
       <button onclick="send()">➤</button>
     </div>
   </div>
@@ -116,7 +135,7 @@ code{background:#000;color:#7CFF00;padding:2px 5px;border-radius:6px}
     <div class="admin-card">
       <h3>➕ Neues Lernen: IF includes ... SAY ...</h3>
       <label>IF Satz includes — Wörter mit Komma trennen</label>
-      <input id="learnKeys" placeholder="z.B. mountain, Berg, Mount Everest">
+      <input id="learnKeys" placeholder="z.B. mountain, Berg">
       <label>SAY — Was soll ELI dann sagen?</label>
       <textarea id="learnAnswer" placeholder="z.B. berg — Der höchste Berg ist der Mount Everest!"></textarea>
       <label>Kategorie</label>
@@ -134,20 +153,20 @@ code{background:#000;color:#7CFF00;padding:2px 5px;border-radius:6px}
       <input id="learnSearch" placeholder="Durchsuchen..." oninput="renderLearn()">
       <div id="learnList"></div>
       <div style="display:flex;gap:8px;margin-top:12px">
-        <button class="btn-dark" onclick="exportLearn()">💾 Backup herunterladen</button>
-        <button class="btn-red" onclick="clearLearn()">🗑️ Alle selbst gelernten löschen</button>
+        <button class="btn-dark" onclick="exportLearn()">💾 Backup</button>
+        <button class="btn-red" onclick="clearLearn()">🗑️ Alle löschen</button>
       </div>
     </div>
   </div>
   <div id="namenPage" class="content hidden">
     <h2 style="margin:0 0 6px">👤 Namen, die ELI sich gemerkt hat</h2>
-    <p style="opacity:.7;font-size:14px;margin:0 0 14px">Wenn du einen Namen schreibst, fragt ELI: "Wer oder was ist ...?" — und merkt es sich!</p>
+    <p style="opacity:.7;font-size:14px;margin:0 0 14px">Wenn du einen Namen schreibst, fragt ELI: "Wer oder was ist ...?"</p>
     <div class="admin-card">
       <h3>➕ Namen manuell hinzufügen</h3>
       <label>Name</label>
       <input id="nameInput" placeholder="z.B. Max">
       <label>Wer oder was ist diese Person / Sache?</label>
-      <textarea id="nameDesc" placeholder="z.B. mein bester Freund, spielt Fortnite"></textarea>
+      <textarea id="nameDesc" placeholder="z.B. mein bester Freund"></textarea>
       <button class="btn-yellow" style="margin-top:12px" onclick="addNameManual()">👤 Namen merken</button>
     </div>
     <div class="admin-card">
@@ -161,7 +180,7 @@ code{background:#000;color:#7CFF00;padding:2px 5px;border-radius:6px}
 <div id="codeModal"><div class="modal-box">
   <div style="font-weight:900;font-size:18px" id="modalTitle">Code eingeben</div>
   <div style="font-size:12px;opacity:.6;margin-top:4px" id="modalSub">Für PRO MAX</div>
-  <input id="codeInput" placeholder="Code...">
+  <input id="codeInput" placeholder="Code..." inputmode="numeric">
   <button onclick="checkCode()">🔓 Freischalten</button>
   <button class="grey" onclick="closeCodeModal()">Abbrechen</button>
 </div></div>
@@ -169,61 +188,45 @@ code{background:#000;color:#7CFF00;padding:2px 5px;border-radius:6px}
 let version="MAX", perso="Normal", currentWunsch="PRO MAX", mem=[], unlocked={MAX:true};
 let chat=document.getElementById("chat");
 let pendingName=null;
-// ===== PERSÖNLICHKEIT - JETZT SIEHT MAN ES! =====
-function persoPrefix(){
-  if(perso=="Rage") return "🔥 <b>RAGE-ELI:</b> ";
-  if(perso=="Lustig") return "😂 <b>LUSTIG-ELI:</b> ";
-  return "✨ <b>ELI:</b> ";
+function persoPrefix(){if(perso=="Rage") return "🔥 <b>RAGE-ELI:</b> ";if(perso=="Lustig") return "😂 <b>LUSTIG-ELI:</b> ";return "✨ <b>ELI:</b> ";}
+function persoSuffix(base){if(perso=="Rage"){let s=["<br><br>BOOM! EASY! 🔥🔥","<br><br>EYY! VIEL ZU EASY! 🔥"];return base+s[Math.floor(Math.random()*s.length)];}if(perso=="Lustig"){let s=["<br><br>HAHA! War der gut? 😂😂","<br><br>Okay der war schlecht, ich weiß 😂"];return base+s[Math.floor(Math.random()*s.length)];}return base;}
+function styleReply(txt){return persoPrefix()+txt+persoSuffix("");}
+function showPage(p){
+  document.getElementById("chatPage").style.display = p==="chatPage" ? "flex" : "none";
+  document.getElementById("adminPage").classList.toggle("hidden",p!=="adminPage");
+  document.getElementById("namenPage").classList.toggle("hidden",p!=="namenPage");
+  document.getElementById("navChat").classList.toggle("active",p==="chatPage");
+  document.getElementById("navAdmin").classList.toggle("active",p==="adminPage");
+  document.getElementById("navNamen").classList.toggle("active",p==="namenPage");
+  document.getElementById("mChat").classList.toggle("active",p==="chatPage");
+  document.getElementById("mAdmin").classList.toggle("active",p==="adminPage");
+  document.getElementById("mNamen").classList.toggle("active",p==="namenPage");
+  document.getElementById("dropdown").style.display="none";
+  if(p==="chatPage"){let inp=document.getElementById("inp"); setTimeout(()=>inp.focus(),100);}
 }
-function persoSuffix(base){
-  if(perso=="Rage"){
-    let s=["<br><br>BOOM! EASY! 🔥🔥","<br><br>EYY! VIEL ZU EASY! 🔥","<br><br>UND JETZT? NOCH FRAGEN? 🔥"];
-    return base + s[Math.floor(Math.random()*s.length)];
-  }
-  if(perso=="Lustig"){
-    let s=["<br><br>HAHA! War der gut? 😂😂","<br><br>Okay der war schlecht, ich weiß 😂","<br><br>Und der Witz des Tages: Warum gehen Informatiker nicht in den Wald? Zu viele Bugs! 🐛😂"];
-    return base + s[Math.floor(Math.random()*s.length)];
-  }
-  return base;
-}
-// Rage = alles lauter / aggressiver, Lustig = Witze dazu
-function styleReply(txt){
-  if(perso=="Rage"){
-    // Rage macht alles ein bisschen lauter
-    return persoPrefix() + txt + persoSuffix("");
-  }
-  if(perso=="Lustig"){
-    return persoPrefix() + txt + persoSuffix("");
-  }
-  return persoPrefix() + txt;
-}
-function showPage(p){["chatPage","adminPage","namenPage"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==p));document.getElementById("navChat").classList.toggle("active",p==="chatPage");document.getElementById("navAdmin").classList.toggle("active",p==="adminPage");document.getElementById("navNamen").classList.toggle("active",p==="namenPage");}
 function toggleDrop(){let d=document.getElementById("dropdown");d.style.display=d.style.display=="block"?"none":"block";}
 function setPerso(p,el){
   perso=p;
   document.querySelectorAll(".perso-btn").forEach(b=>b.classList.remove("active"));
-  document.querySelectorAll(".side-btn").forEach(b=>b.classList.remove("active"));
   let btn=document.getElementById("p-"+p); if(btn) btn.classList.add("active"); if(el) el.classList.add("active");
   let label = p=="Normal"?"✨ Normal":p=="Rage"?"🔥 Rage — JETZT WIRD GERAGED!":"😂 Lustig — JETZT WIRD GELACHT!";
   document.getElementById("persoLabel").innerText=label;
   document.getElementById("hint").innerText="Persönlichkeit: "+label+" | Version: "+version;
-  // Avatar ändert sich auch!
   let av=document.getElementById("avatarEl");
   if(p=="Rage"){av.innerText="🔥"; av.style.background="#ff3b00"; av.style.color="#fff";}
   else if(p=="Lustig"){av.innerText="😂"; av.style.background="#ff00e5"; av.style.color="#fff";}
   else{av.innerText="E"; av.style.background="#FFD700"; av.style.color="#000";}
-  // Sofort zeigen, dass es anders ist!
-  if(p=="Rage") add("🔥 <b>RAGE-ELI IST DA!</b><br>EYY! WAS WILLST DU?! SCHREIB WAS, ICH ZERSTÖR JEDE FRAGE! BOOM! 🔥🔥","b rage");
-  else if(p=="Lustig") add("😂 <b>LUSTIG-ELI IST DA!</b><br>HAHA! Ich bin da! Was geht? Erzähl mir einen Witz oder frag mich was — ich mach aus allem einen Witz! 😂","b lustig");
-  else add("✨ <b>Normal-ELI ist wieder da.</b><br>Hi! Ich helfe dir jetzt wieder ganz normal und ruhig. Was brauchst du? 😊","b");
+  if(p=="Rage") add("🔥 <b>RAGE-ELI IST DA!</b><br>EYY! WAS WILLST DU?! SCHREIB WAS! BOOM! 🔥🔥","b rage");
+  else if(p=="Lustig") add("😂 <b>LUSTIG-ELI IST DA!</b><br>HAHA! Ich bin da! Was geht? 😂","b lustig");
+  else add("✨ <b>Normal-ELI ist wieder da.</b><br>Hi! Ich helfe dir jetzt wieder ganz normal. Was brauchst du? 😊","b");
 }
 function versionKlicken(v){document.getElementById("dropdown").style.display="none";if(v=="MAX"){setVersion("MAX");return;}if(unlocked[v]){setVersion(v);return;}currentWunsch=v;openCodeModal(v);}
-function openCodeModal(v){currentWunsch=v||currentWunsch;document.getElementById("modalTitle").innerText="Code für "+currentWunsch;document.getElementById("modalSub").innerText="Code eingeben um freizuschalten";document.getElementById("codeModal").style.display="flex";document.getElementById("codeInput").value="";document.getElementById("codeInput").focus();}
+function openCodeModal(v){currentWunsch=v||currentWunsch;document.getElementById("modalTitle").innerText="Code für "+currentWunsch;document.getElementById("codeModal").style.display="flex";document.getElementById("codeInput").value="";setTimeout(()=>document.getElementById("codeInput").focus(),50);}
 function closeCodeModal(){document.getElementById("codeModal").style.display="none";}
-function checkCode(){let c=document.getElementById("codeInput").value.trim();let ok=false;if(currentWunsch=="PRO MAX" && c=="0008") ok=true;if(currentWunsch=="PRO MAX ULTRA" && c=="211208") ok=true;if(currentWunsch=="PRO MAX ULTRA MEGA" && c=="67211208") ok=true;if(currentWunsch=="PRO MAX ULTRA GIGA" && c=="67211208211208") ok=true;if(ok){unlocked[currentWunsch]=true;closeCodeModal();setVersion(currentWunsch);add("✅ "+currentWunsch+" FREI! 🔥","b "+(currentWunsch.includes("GIGA")?"giga":currentWunsch.includes("MEGA")?"mega":""));}else alert("❌ Falscher Code!");}
+function checkCode(){let c=document.getElementById("codeInput").value.trim();let ok=false;if(currentWunsch=="PRO MAX" && c=="0008") ok=true;if(currentWunsch=="PRO MAX ULTRA" && c=="211208") ok=true;if(currentWunsch=="PRO MAX ULTRA MEGA" && c=="67211208") ok=true;if(currentWunsch=="PRO MAX ULTRA GIGA" && c=="67211208211208") ok=true;if(ok){unlocked[currentWunsch]=true;closeCodeModal();setVersion(currentWunsch);showPage('chatPage');add("✅ "+currentWunsch+" FREI! 🔥","b "+(currentWunsch.includes("GIGA")?"giga":currentWunsch.includes("MEGA")?"mega":""));}else alert("❌ Falscher Code!");}
 function setVersion(v){version=v;document.getElementById("versionName").innerText=v;document.getElementById("hint").innerText="Version: "+v+" | Persönlichkeit: "+perso;}
-function add(t,c){let d=document.createElement("div");d.className="msg "+c;d.innerHTML=t;chat.appendChild(d);chat.scrollTop=999999}
-function send(){let i=document.getElementById("inp");let t=i.value.trim();if(!t)return;add(t,"u");mem.push(t);i.value="";let cls="b ";if(version.includes("GIGA"))cls+="giga";else if(version.includes("MEGA"))cls+="mega";else if(perso=="Rage")cls+="rage";else if(perso=="Lustig")cls+="lustig";setTimeout(()=>add(styleReply(smartReply(t)),cls),250);}
+function add(t,c){let d=document.createElement("div");d.className="msg "+c;d.innerHTML=t;chat.appendChild(d);let box=document.getElementById("contentBox");if(box) box.scrollTop=box.scrollHeight;}
+function send(){let i=document.getElementById("inp");let t=i.value.trim();if(!t)return;add(t,"u");mem.push(t);i.value="";let cls="b ";if(version.includes("GIGA"))cls+="giga";else if(version.includes("MEGA"))cls+="mega";else if(perso=="Rage")cls+="rage";else if(perso=="Lustig")cls+="lustig";setTimeout(()=>add(styleReply(smartReply(t)),cls),250);i.focus();}
 function norm(s){return s.toLowerCase().replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u").replace(/ß/g,"ss")}
 function has(n,arr){return arr.some(w=>n.includes(w))}
 function loadLearn(){try{return JSON.parse(localStorage.getItem("eli_custom_learn_v1")||"[]")}catch(e){return[]}}
@@ -235,11 +238,4 @@ function delLearn(i){customLearn.splice(i,1);saveLearn(customLearn);renderLearn(
 function clearLearn(){if(!confirm("Alle selbst gelernten löschen?"))return;customLearn=[];saveLearn(customLearn);renderLearn();updateCounts();}
 function exportLearn(){let blob=new Blob([JSON.stringify(customLearn,null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="eli-gelernt-backup.json";a.click();}
 function testLearn(){let t=document.getElementById("testInput").value;if(!t){alert("Schreib was!");return;}document.getElementById("testOut").innerHTML="<div class='learn-item'>ELI würde sagen:<br>"+styleReply(smartReply(t))+"</div>";}
-function updateCounts(){document.getElementById("customCount").innerText=customLearn.length;document.getElementById("themenCount").innerText=(1000+customLearn.length*3)+"+ Themen";document.getElementById("namenCountSide").innerText=namen.length;document.getElementById("namenCount").innerText=namen.length;}
-function loadNamen(){try{return JSON.parse(localStorage.getItem("eli_namen_v1")||"[]")}catch(e){return[]}}
-function saveNamen(v){localStorage.setItem("eli_namen_v1",JSON.stringify(v))}
-let namen=loadNamen();
-function findName(n){return namen.find(x=>n.includes(norm(x.name)))}
-function addNameManual(){let nm=document.getElementById("nameInput").value.trim();let ds=document.getElementById("nameDesc").value.trim();if(!nm||!ds){alert("Bitte Name + Beschreibung!");return;}saveName(nm,ds);document.getElementById("nameInput").value="";document.getElementById("nameDesc").value="";alert("Gemerkt! 👤 "+nm+" = "+ds);}
-function saveName(nm,ds){let ex=namen.find(x=>norm(x.name)==norm(nm));if(ex){ex.desc=ds;}else{namen.unshift({name:nm,desc:ds});}saveNamen(namen);renderNamen();updateCounts();}
-function renderNamen(){let q=norm(document.getElementById("namenSearch").value||"");let arr=namen.filter(x=>(x.name+" "+x.desc).toLowerCase().includes(q));document.getElementById("namen
+function updateCounts(){document.getElementById("customCount").innerText=customLearn.length;document.getElementById("themenCount").innerText=(1000+customLearn.length*3)+"+ Themen";document.getElementById("namenCoun
